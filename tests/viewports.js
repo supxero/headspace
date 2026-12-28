@@ -46,6 +46,10 @@ const PROFILES = [
    strip's track is minmax(196px,464px): it takes the viewport less 1358 and saturates
    at 464 at 1822, the old threshold, above which nothing moved. */
 const THREECOL = 1554;
+/* node tests/viewports.js phone-390 runs that one profile. Six at once in six processes
+   is the same pass in the time of the slowest. */
+const ONLY = process.argv[2] || '';
+if (ONLY && !PROFILES.some(p => p.name === ONLY)) { console.error('no such profile: ' + ONLY); process.exit(2); }
 const STRIP_FIXED = 1358;   /* rail + #main padding + list + gap + editor + gap */
 const STRIP_FULL = 464;     /* the strip's saturated width, the two-row bands' 464 */
 
@@ -490,6 +494,10 @@ async function runProfile(browser, base, prof) {
        no storage and no state, and is restored before the flow continues. */
     await page.evaluate(() => {
       const e = document.documentElement;
+      /* colours fade over up to 250ms, and a reading taken mid fade is neither theme's.
+         Still the page for the flip, so what is measured is what a person ends up seeing. */
+      const st = document.createElement('style'); st.id = '__still';
+      st.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(st);
       e.__themeWas = e.getAttribute('data-theme');
       if (e.__themeWas === 'mono') e.removeAttribute('data-theme');
       else e.setAttribute('data-theme', 'mono');
@@ -502,6 +510,7 @@ async function runProfile(browser, base, prof) {
       if (e.__themeWas) e.setAttribute('data-theme', e.__themeWas);
       else e.removeAttribute('data-theme');
       delete e.__themeWas;
+      requestAnimationFrame(() => requestAnimationFrame(() => { const s = document.getElementById('__still'); if (s) s.remove(); }));
     });
     await sleep(80);
     return first;
@@ -514,6 +523,10 @@ async function runProfile(browser, base, prof) {
     const first = await fn();
     await page.evaluate(() => {
       const e = document.documentElement;
+      /* colours fade over up to 250ms, and a reading taken mid fade is neither theme's.
+         Still the page for the flip, so what is measured is what a person ends up seeing. */
+      const st = document.createElement('style'); st.id = '__still';
+      st.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(st);
       e.__themeWas = e.getAttribute('data-theme');
       if (e.__themeWas === 'mono') e.removeAttribute('data-theme');
       else e.setAttribute('data-theme', 'mono');
@@ -525,6 +538,7 @@ async function runProfile(browser, base, prof) {
       if (e.__themeWas) e.setAttribute('data-theme', e.__themeWas);
       else e.removeAttribute('data-theme');
       delete e.__themeWas;
+      requestAnimationFrame(() => requestAnimationFrame(() => { const s = document.getElementById('__still'); if (s) s.remove(); }));
     });
     await sleep(100);
     return [first, second];
@@ -623,6 +637,9 @@ async function runProfile(browser, base, prof) {
 
   /* ---- B. quick add, destination picker ---- */
   await flow('quick-add', async () => {
+    /* the destination and Add live in the search panel, which opens on typing */
+    await typeInto('#qi', 'Quick added task');
+    await audit('search-panel', { root: '#qpanel' });
     if (!coarse) {
       await act('#qd');
       const open = await A(() => !!document.querySelector('#popRoot .popover'));
@@ -643,7 +660,6 @@ async function runProfile(browser, base, prof) {
     }
     const v = await page.$eval('#qd', el => el.value);
     check('qd: destination set to Today Prio 1', v === 'day:' + today + ':should', v);
-    await typeInto('#qi', 'Quick added task');
     await act('#qb');
     const ok = await page.evaluate(t => {
       const d = window.A.state.days[t];
@@ -756,7 +772,7 @@ async function runProfile(browser, base, prof) {
     /* Free Floating: same key, same chaining, keyed on the tab rather than the zone.
        Wrapped so the board mode is always handed back, whatever happens in here: a
        flow left in the wrong mode would fail every flow after it for the wrong reason. */
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     await page.waitForSelector('#board .col.backlog');
     const fk = await A(() => 'float:' + window.A.state.floats[0].id);
     try {
@@ -778,7 +794,7 @@ async function runProfile(browser, base, prof) {
       await page.keyboard.press('Escape');
       await sleep(200);
     } finally {
-      await act({ css: '.navbtn[data-action="floattoggle"]' });
+      await act({ css: '#boardnav [data-action="floattoggle"]' });
       await page.waitForSelector('#board .col');
     }
 
@@ -836,7 +852,9 @@ async function runProfile(browser, base, prof) {
     check('action bar: reorder back', back === pos.i, pos.i + '->' + back);
 
     /* rename in place */
-    await act({ css: '.task.sel [data-action="rename"]' });
+    /* the pencil is a touch control now; a mouse double clicks the title */
+    if (coarse) await act({ css: '.task.sel [data-action="rename"]' });
+    else { const h = await page.$('.task.sel .ttl'); await h.click({ count: 2 }); await sleep(120); }
     await page.keyboard.type('Write the quarterly report');
     await page.keyboard.press('Enter');
     await sleep(300);
@@ -1125,7 +1143,7 @@ async function runProfile(browser, base, prof) {
 
   /* ---- F. Free Floating ---- */
   await flow('free-floating', async () => {
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     const mode = await A(() => window.A.state.settings.floatMode);
     check('float: mode on', mode === true);
     await audit('float-board');
@@ -1423,7 +1441,7 @@ async function runProfile(browser, base, prof) {
     check('north: the statement renders at 19px/700, its large-text floor',
       sizes.stmt >= 18.66 && sizes.weight >= 700, sizes.stmt + 'px/' + sizes.weight);
     check('north: and the nav labels are back off that size, the pairing undone',
-      sizes.nav.length === 4 && sizes.nav.every(s => s === 13.5), JSON.stringify(sizes));
+      sizes.nav.length === 4 && sizes.nav.every(s => s === (narrow && prof.width <= 520 ? 12 : 14)), JSON.stringify(sizes));
     await audit('true-north', { root: '#fpanel' });
 
     /* rename in place */
@@ -2037,7 +2055,7 @@ async function runProfile(browser, base, prof) {
     await act({ css: '.navbtn[data-action="view"][data-v="notes"]' });
     await audit('mono-notes');
     await act({ css: '.navbtn[data-action="view"][data-v="board"]' });
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     await audit('mono-float');
     await act({ css: '#boardnav [data-action="floattoggle"]' });
     /* typography: numerals and short labels lead with the dot-matrix face,
@@ -2046,11 +2064,10 @@ async function runProfile(browser, base, prof) {
       const ff = s => { const el = document.querySelector(s); return el ? getComputedStyle(el).fontFamily : 'missing'; };
       return { dow: ff('.colhead .dow'), stat: ff('.stat'), zh: ff('.zh'), ttl: ff('.task .ttl'), body: ff('body') };
     });
-    check('theme: numerals and labels lead with Silkscreen under mono',
-      /Silkscreen/.test(faces.dow) && /Silkscreen/.test(faces.stat) && /Silkscreen/.test(faces.zh),
+    check('theme: numerals and labels read in the title face under mono too',
+      /^"?Space Grotesk/.test(faces.dow) && /^"?Space Grotesk/.test(faces.stat) && /^"?Space Grotesk/.test(faces.zh),
       JSON.stringify(faces).slice(0, 160));
-    check('theme: body text never takes the pixel face',
-      !/Silkscreen/.test(faces.ttl) && !/Silkscreen/.test(faces.body));
+    check('theme: body text keeps the sans', /^"?Inter/.test(faces.ttl) && /^"?Inter/.test(faces.body));
     /* back to cloud blue through the same control */
     if (narrow) await act('#railtoggle');
     await act({ css: '.railfoot [data-action="themes"]' });
@@ -2477,7 +2494,7 @@ async function runProfile(browser, base, prof) {
 
   /* ---- K4. tab reorder by tap: the coarse profiles are the whole reason ---- */
   await flow('tab-move', async () => {
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     await A(() => {
       window.A.state.floats = [{ id: 'vA', name: 'Alpha', tasks: [], up: 1, pos: 1 },
                                { id: 'vB', name: 'Bravo', tasks: [], up: 1, pos: 2 },
@@ -2538,7 +2555,7 @@ async function runProfile(browser, base, prof) {
     /* the drag surface is untouched */
     const drag = await A(() => document.querySelectorAll('.col.backlog .colhead[draggable="true"]').length);
     check('tabs: every header is still a drag handle', drag === 3, String(drag));
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '#boardnav [data-action="floattoggle"]' });
   });
 
   /* ---- K5. This week collapses with content; True north rests ---- */
@@ -2728,76 +2745,25 @@ async function runProfile(browser, base, prof) {
     const b = await measure();
     check('sticky: present on the board', b.display !== 'none' && b.visible, JSON.stringify(b));
     if (!narrow) {
-      check('sticky: floats in the bottom right corner on wide layouts',
-        b.pos === 'absolute' && b.right >= 0 && b.right < 60 && b.bottom >= 0 && b.bottom < 60, JSON.stringify(b));
-      /* "a margin note, not a second panel" is a SHARE of the board, not a pixel
-         count. The corner was doubled (435px at 1280, 348px at 1024, capped by
-         min(464px,34vw) so a flat 464 cannot swallow the 684px board at 1024),
-         so the old w<=260 bar measured the wrong thing. What would make it a
-         panel is dominating the board, which is what this measures instead. */
-      const share = await A(() => {
+      check('sticky: in the flow, never floated over the board', b.pos === 'static', JSON.stringify(b));
+      /* the rule the dock exists for, as geometry: no part of the board is under it */
+      const dock = await A(() => {
         const s = document.getElementById('sticky').getBoundingClientRect();
-        const bd = document.querySelector('#board');
-        return { pct: +(s.width / bd.clientWidth).toFixed(3), w: Math.round(s.width), board: bd.clientWidth };
+        const bd = document.querySelector('#board').getBoundingClientRect();
+        return { w: Math.round(s.width), gap: Math.round(s.left - bd.right), over: Math.round(s.bottom - bd.bottom) };
       });
-      check('sticky: stays a margin note, never a second panel', share.pct <= 0.55, JSON.stringify(share));
-      /* THE CASE THAT FAILED THE FIRST RUN OF THIS PASS: at the end of the
-         board's sideways scroll the last column must clear the corner. That is
-         what #board's padding-right reservation buys, and the reservation has to
-         track the corner's width or the column slides back under it. */
-      const clear = await A(() => {
-        const bd = document.querySelector('#board');
-        const before = bd.scrollLeft;
-        bd.scrollLeft = bd.scrollWidth;
-        const s = document.getElementById('sticky').getBoundingClientRect();
-        const cols = [...document.querySelectorAll('#board .col')];
-        const last = cols.length ? cols[cols.length - 1].getBoundingClientRect() : null;
-        const r = { gap: last ? Math.round(s.left - last.right) : null, cols: cols.length,
-          scrolls: bd.scrollWidth > bd.clientWidth + 1 };
-        bd.scrollLeft = before;
-        return r;
-      });
-      check('sticky: the last column clears the corner at max sideways scroll',
-        clear.gap === null || clear.gap >= 0, JSON.stringify(clear));
-      /* risk 16's residual, pinned as the invariant that actually closes it: the
-         reservation is part of the board's scroll width, so if it is at least the
-         corner's width plus its offset then a board too short to scroll must end
-         its columns BEFORE the corner's left edge, and the buried-tail geometry
-         cannot be built at all. Checked as a rule, not as one lucky layout. */
-      const reserve = await A(() => {
-        const bd = document.querySelector('#board');
-        const s = document.getElementById('sticky').getBoundingClientRect();
-        return { pad: Math.round(parseFloat(getComputedStyle(bd).paddingRight)),
-          corner: Math.round(s.width), offset: Math.round(window.innerWidth - s.right) };
-      });
-      check('sticky: the board reserves the corner width plus its offset, which is what closes risk 16',
-        reserve.pad >= reserve.corner + reserve.offset, JSON.stringify(reserve));
-      /* THE VERTICAL TWIN OF THE RESERVATION ABOVE, and the thing that actually
-         closed risk 16. #board reserves the corner's width at the end of the scroll
-         it has, which is sideways; .colbody is the only vertical scroller in a
-         column (#board is overflow-y:hidden, .col is overflow:hidden) and until
-         2026-08-13 it reserved nothing, so a column whose tail landed in the
-         corner's band had no scroll with which to clear it and the inline add row sat
-         under the pad. That, not the corner's size, is what the (794,625) defect
-         was. Same inequality as the width one, checked the same way. */
-      const vres = await A(() => {
-        const cb = document.querySelector('#board .colbody');
-        const s = document.getElementById('sticky').getBoundingClientRect();
-        return { pad: cb ? Math.round(parseFloat(getComputedStyle(cb).paddingBottom)) : -1,
-          corner: Math.round(s.height), offset: Math.round(window.innerHeight - s.bottom) };
-      });
-      check('sticky: the column reserves the corner height plus its offset, the vertical twin',
-        vres.pad >= vres.corner + vres.offset, JSON.stringify(vres));
-      /* the corner's HEIGHT, three bands, and the band is read off the viewport the
-         same way the sheet reads it. 184 from 901 to 1199 (232px wide there, it never
-         reaches a day column's add control), 130 from 1200 to 1821 on a short screen
-         (at 1280 the auditor centres that control at x=794, exactly the 464px
-         corner's left edge, and 152 passes while 154 fails), 184 again once the
-         viewport is 1000px tall, which is the axis that imposed the cap. */
-      const cpad = await A(() => Math.round(document.getElementById('stickyPad').getBoundingClientRect().height));
-      const want = prof.width < 1200 ? 184 : (prof.height >= 1000 ? 184 : 130);
-      check('sticky: the corner pad takes the height its band affords, against a reserved column',
-        cpad === want, cpad + ' (want ' + want + ' at ' + prof.width + 'x' + prof.height + ')');
+      check('sticky: docked beside the board, covering none of it',
+        dock.gap >= 0 && dock.over <= 0, JSON.stringify(dock));
+      check('sticky: no wider than one column', dock.w === (prof.width < 1200 ? 232 : 268), JSON.stringify(dock));
+      /* shut, it hands its room back and leaves a button; the text is untouched */
+      await act('.stickycap');
+      const shut = await A(() => ({ drawn: document.getElementById('sticky').getClientRects().length,
+        btn: !!document.querySelector('#boardnav .stickybtn'),
+        bare: Math.round(document.querySelector('#main').getBoundingClientRect().right -
+          document.querySelector('#board').getBoundingClientRect().right) }));
+      check('sticky: shut, the board takes the whole width back', !shut.drawn && shut.btn && shut.bare <= 16, JSON.stringify(shut));
+      await audit('sticky-shut');
+      await act('#boardnav .stickybtn');
     } else {
       check('sticky: joins the flow full width on narrow layouts, never a floating corner',
         b.pos === 'static' && b.w > 300, JSON.stringify(b));
@@ -2814,11 +2780,11 @@ async function runProfile(browser, base, prof) {
     check('sticky: typing lands in state with its moment', /plus more$/.test(st.text) && st.at > 1, JSON.stringify(st));
     await audit('sticky-board');
     /* Free Floating keeps it */
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     const f = await measure();
     check('sticky: present on Free Floating', f.display !== 'none' && f.visible, JSON.stringify(f));
     await audit('sticky-float');
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '#boardnav [data-action="floattoggle"]' });
     /* Notes: TOP right on wide, at the end of the flow on narrow; never over the page */
     await act({ css: '.navbtn[data-action="view"][data-v="notes"]' });
     const n = await measure();
@@ -3059,7 +3025,7 @@ async function runProfile(browser, base, prof) {
        flow, so they are kept apart on the vertical axis, never by reserving width. */
     let arrivalChecked = false;
     for (const [label, go] of [['board', '.navbtn[data-action="view"][data-v="board"]'],
-                               ['free floating', '.navbtn[data-action="floattoggle"]']]) {
+                               ['free floating', '.navbtn[data-action="floatview"]']]) {
       await act({ css: go });
       await sleep(200);
       /* the carry landed in state with the flag down (triage emptied it earlier), so
@@ -3091,7 +3057,7 @@ async function runProfile(browser, base, prof) {
         items === 2, 'items=' + items);
       await audit('tray-' + label.replace(/\W+/g, '-'));
     }
-    await act({ css: '.navbtn[data-action="floattoggle"]' });
+    await act({ css: '.navbtn[data-action="floatview"]' });
     await A(() => { window.A.state.carry = []; window.A.render(); });
     await sleep(200);
     await act({ css: '.navbtn[data-action="view"][data-v="board"]' });
@@ -3299,7 +3265,7 @@ function summarize(results) {
     args: ['--disable-lcd-text', '--force-color-profile=srgb'] });
   const results = [];
   try {
-    for (const prof of PROFILES) {
+    for (const prof of PROFILES.filter(p => !ONLY || p.name === ONLY)) {
       process.stdout.write('running ' + prof.name + '...\n');
       results.push(await runProfile(browser, base, prof));
     }
@@ -3309,6 +3275,6 @@ function summarize(results) {
   }
   const { text, hard } = summarize(results);
   console.log(text);
-  fs.writeFileSync(path.join(__dirname, 'viewports-report.json'), JSON.stringify(results, null, 1));
+  fs.writeFileSync(path.join(__dirname, 'viewports-report' + (ONLY ? '-' + ONLY : '') + '.json'), JSON.stringify(results, null, 1));
   process.exit(hard === 0 ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

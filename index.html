@@ -32,7 +32,7 @@ try{
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   /* light blue palette adapted from the three references.
@@ -47,7 +47,7 @@ try{
   --card:#EDF4FA;        /* Cloud Blue again: cards that sit inside panels */
   --line:#B7D0E1; --line2:#9BBBD4;
   --txt:#14293F;         /* deep navy ink */
-  --mut:#41627F; --mut2:#6A88A3;
+  --mut:#41627F; --mut2:#4B6A83;
   --navy:#243A5E; --denim:#5F86A6; --ocean:#8FB6D8; --teal:#567C8D;
   --sky:#CFE3F1; --cloud:#EDF4FA; --night:#243A5E; --pearl:#F5F4EF; --tasktile:#E3EEF7;
   --must:#2F4156; --should:#5F86A6; --extra:#7FA7CC;
@@ -57,7 +57,7 @@ try{
   --okdot:#46728B;       /* the sync panel's all-well dot; status, not completion */
   --on:#EDF4FA;          /* light ink used on dark accents (cloud blue, never white) */
   --onpri:#EDF4FA;       /* ink on the primary action and the completion fill */
-  --oncanvas:#A9C4DB;    /* hint text sitting directly on the canvas */
+  --oncanvas:#F5F4EF;    /* hint text sitting directly on the canvas */
   --toastact:#8FB6D8; --toastact-rgb:143,182,216; /* the Undo button inside a toast */
   /* True north: the statement ink, the panel backdrop, and the panel's OWN ink set.
      The ink here is the deep text-safe denim the zone buttons already use
@@ -69,7 +69,7 @@ try{
      ones. In this theme they are the values the panel already used: nothing but
      the backdrop moves, and the blue panel is unchanged to the pixel. */
   --north:#3F6488; --northbg:#F6F6F7;
-  --northtxt:#243A5E; --northmut:#41627F; --northmut2:#6A88A3;
+  --northtxt:#243A5E; --northmut:#41627F; --northmut2:#4B6A83;
   --northline:#9BBBD4; --northfield:#EDF4FA; --northink-rgb:36,58,94;
   --northfocus:#5F86A6; --northfocus-rgb:95,134,166;
   --grad:linear-gradient(135deg,#2F4156,#5F86A6);          /* text-safe */
@@ -106,7 +106,7 @@ try{
      fbx where a body-face one does. In this theme they ARE the base faces; the
      mono theme leads both with its dot-matrix face, body text untouched. */
   --fdx:'Space Grotesk','Inter',system-ui,sans-serif;
-  --fbx:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --fbx:'Space Grotesk','Inter',system-ui,sans-serif;
   --rail:308px;
 }
 /* Monochrome: near-black to near-light-grey, one red, dot-matrix numerals, flat.
@@ -126,7 +126,7 @@ try{
   --card:#212126;
   --line:#2E2E34; --line2:#40404A;
   --txt:#E9E9EC;
-  --mut:#ABABB3; --mut2:#85858D;
+  --mut:#B4B4BC; --mut2:#9E9EA7;
   --navy:#ECECEF; --denim:#A9A9B3; --ocean:#616169; --teal:#8E8E99;
   --sky:#161619; --cloud:#212126; --night:#ECECEF; --pearl:#313138; --tasktile:#28282D;
   --must:#E4E4E8; --should:#A5A5AE; --extra:#6F6F79;
@@ -136,7 +136,7 @@ try{
   --okdot:#8E8E99;
   --on:#151518;
   --onpri:#F6F6F7;
-  --oncanvas:#9B9BA5;
+  --oncanvas:#E9E9EC;
   --toastact:#151518; --toastact-rgb:21,21,24;
   /* the statements are the red, at 19px/700 (WCAG large text, the 3:1 bar), on
      #F6F6F7: the same near-white backdrop the blue theme takes, and the brightest
@@ -169,12 +169,10 @@ try{
   --sheen:none;
   --sheen2:none;
   --oscheme:dark;
-  --fdx:'Silkscreen','Space Grotesk','Inter',system-ui,sans-serif;
-  --fbx:'Silkscreen','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
-body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:14.5px;line-height:1.45;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:14px;line-height:1.45;overflow:hidden}
 body::before{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:var(--bgfx);
@@ -186,7 +184,7 @@ body::after{
 }
 button,input,select,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
-input,select{background:var(--cloud);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:14px;outline:none;color:var(--txt)}
+input,select{background:var(--cloud);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font-size:14px;outline:none;color:var(--txt)}
 input:focus,select:focus{border-color:var(--denim);box-shadow:0 0 0 3px rgba(var(--denim-rgb),.24)}
 select option{background:var(--pearl);color:var(--txt)}
 /* the always-visible scrollbar that used to live here is gone; the one auto-hiding
@@ -199,16 +197,16 @@ select option{background:var(--pearl);color:var(--txt)}
 #main{min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px 0;background:var(--canvas)}
 
 /* brand */
-.brandrow{display:flex;align-items:center;gap:10px}
+.brandrow{display:flex;align-items:center;gap:8px}
 /* the logo is the way back to the board, so it is a real button and carries a name */
-.brandbtn{display:flex;align-items:center;gap:10px;text-align:left;padding:0;border-radius:12px}
+.brandbtn{display:flex;align-items:center;gap:8px;text-align:left;padding:0;border-radius:12px}
 @media (hover:hover){ .brandbtn:hover .brand{color:var(--denim)} }
 .brandbtn:active{transform:scale(.97)}
 .mark{width:34px;height:34px;border-radius:11px;background:var(--gradf);flex:none;display:grid;place-items:center;box-shadow:0 6px 18px rgba(var(--shd-rgb),.28)}
 .mark i{width:11px;height:11px;border-radius:50%;background:var(--cloud);display:block}
-.brand{font-family:var(--fd);font-weight:700;font-size:17px;letter-spacing:-.015em;line-height:1.1}
-.brand span{display:block;font-family:var(--fbx);font-weight:600;font-size:10.5px;color:var(--txt);letter-spacing:.09em;text-transform:uppercase}
-.savebadge{font-size:10.5px;color:var(--teal);background:rgba(var(--teal-rgb),.14);border:1px solid rgba(var(--teal-rgb),.34);padding:3px 9px;border-radius:99px;white-space:nowrap;align-self:center;margin-left:auto}
+.brand{font-family:var(--fd);font-weight:700;font-size:19px;letter-spacing:-.015em;line-height:1.1}
+.brand span{display:block;font-family:var(--fbx);font-weight:600;font-size:12px;color:var(--txt);}
+.savebadge{font-size:12px;color:var(--teal);background:rgba(var(--teal-rgb),.14);border:1px solid rgba(var(--teal-rgb),.34);padding:4px 8px;border-radius:99px;white-space:nowrap;align-self:center;margin-left:auto}
 .savebadge.warn{color:var(--navy);border-color:rgba(var(--ink-rgb),.34);background:rgba(var(--ink-rgb),.09)}
 
 /* rail buttons */
@@ -221,8 +219,8 @@ select option{background:var(--pearl);color:var(--txt)}
    pill and the press glow); every rule below still reads the ordinary role.
    The labels are 13.5px again: they were briefly 19px to match the statement,
    and that pairing is gone. */
-.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;
-  border-radius:var(--r2);font-size:13.5px;font-weight:500;color:var(--mut);
+.navbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;
+  border-radius:var(--r2);font-size:14px;font-weight:500;color:var(--mut);
   border:1px solid transparent;transition:.16s}
 /* hover paints the wash as a LAYER, not as a background-color. On a resting item
    the two would look the same, but the ACTIVE item has a surface of its own now,
@@ -256,16 +254,16 @@ select option{background:var(--pearl);color:var(--txt)}
 .navbtn.on .em{color:var(--today)}
 .navbtn .em{width:18px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .navbtn .em svg{width:17px;height:17px}
-.navbtn .cnt{margin-left:auto;font-size:11px;color:var(--mut);background:rgba(var(--ink-rgb),.08);padding:1px 7px;border-radius:99px}
-.railcap{font-family:var(--fbx);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);padding:0 2px;margin-top:2px}
-.railfoot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.navbtn .cnt{margin-left:auto;font-size:12px;color:var(--mut);background:rgba(var(--ink-rgb),.08);padding:1px 8px;border-radius:99px}
+.railcap{font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut);padding:0 2px;margin-top:2px}
+.railfoot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
 .railfoot button{flex:1 1 31%;padding:8px;border-radius:9px;font-size:12px;color:var(--mut);border:1px solid var(--line);background:var(--cloud);transition:.16s}
 .railfoot button:hover{color:var(--navy);border-color:var(--line2)}
 
 /* cards */
-.kard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;box-shadow:var(--shadow)}
-.kh{display:flex;align-items:center;gap:8px;font-family:var(--fbx);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
-.kh .sp{margin-left:auto;font-family:var(--fb);text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut2)}
+.kard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.kh{display:flex;align-items:center;gap:8px;font-family:var(--fbx);font-size:14px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.kh .sp{margin-left:auto;font-size:12px;font-family:var(--fb);text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut2)}
 /* the one chevron every collapsible panel header uses: right when collapsed, down when open */
 .chev{width:12px;height:12px;flex:none;color:var(--mut2);transition:transform .18s ease}
 .chev.open{transform:rotate(90deg)}
@@ -293,7 +291,7 @@ select option{background:var(--pearl);color:var(--txt)}
    is that the surface still carries the card's 14px radius and a --northline rim
    in both themes, and its contents are inked FOR it: a bright rectangle with the
    rail's own near-white text sitting in it is what would have looked like a cut. */
-#fpanel{background:var(--northbg);border-color:var(--northline);padding:15px 15px 14px;
+#fpanel{background:var(--northbg);border-color:var(--northline);padding:16px 16px 12px;
   --txt:var(--northtxt);--navy:var(--northtxt);--mut:var(--northmut);--mut2:var(--northmut2);
   --line2:var(--northline);--cloud:var(--northfield);--ink-rgb:var(--northink-rgb);
   --denim:var(--northfocus);--denim-rgb:var(--northfocus-rgb)}
@@ -314,35 +312,35 @@ select option{background:var(--pearl);color:var(--txt)}
    rename landed on the div behind it. Block, the span owns its full lines. */
 #fpanel .ftxt span[data-action]{display:block}
 .ftxt{flex:1;min-width:0;word-break:break-word;font-family:var(--fd);
-  font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.45;color:var(--navy)}
-.frow .mini{margin-top:3px}
+  font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.45;color:var(--navy)}
+.frow .mini{margin-top:4px}
 /* a set-aside statement mutes and shrinks back to body type; never struck through */
-.frow.done{padding:5px 0}
-.frow.done .ftxt{font-family:var(--fb);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--mut2)}
+.frow.done{padding:6px 0}
+.frow.done .ftxt{font-family:var(--fb);font-size:13px;font-weight:500;letter-spacing:0;color:var(--mut2)}
 .frow.done .mini{margin-top:0}
-.fdate{font-size:10.5px;color:var(--mut2);display:block;margin-top:1px}
-.mini{font-size:11px;color:var(--mut2);padding:2px 5px;border-radius:6px;transition:.14s}
+.fdate{font-size:12px;color:var(--mut2);display:block;margin-top:1px}
+.mini{font-size:12px;color:var(--mut2);padding:2px 6px;border-radius:6px;transition:.14s}
 .mini:hover{color:var(--navy);background:rgba(var(--ink-rgb),.08)}
-.box{width:17px;height:17px;border-radius:6px;border:1.6px solid var(--line2);flex:none;margin-top:1px;display:grid;place-items:center;font-size:11px;color:transparent;transition:.16s}
+.box{width:17px;height:17px;border-radius:6px;border:1.6px solid var(--line2);flex:none;margin-top:1px;display:grid;place-items:center;font-size:12px;color:transparent;transition:.16s}
 .box:hover{border-color:var(--done)}
 .box.on{background:var(--done);border-color:var(--done);color:var(--onpri)}
 .box.pop{animation:pop .28s ease}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
-.fadd{display:flex;gap:6px;margin-top:9px}
-.fadd input{flex:1;padding:7px 9px;font-size:13px}
-.fadd button{padding:7px 12px;border-radius:9px;background:var(--grad);color:var(--onpri);font-weight:600;font-size:12.5px}
-.fdone{margin-top:8px;font-size:11.5px;color:var(--mut2);cursor:pointer;user-select:none}
+.fadd{display:flex;gap:6px;margin-top:8px}
+.fadd input{flex:1;padding:8px 8px;font-size:13px}
+.fadd button{padding:8px 12px;border-radius:9px;background:var(--grad);color:var(--onpri);font-weight:600;font-size:13px}
+.fdone{margin-top:8px;font-size:12px;color:var(--mut2);cursor:pointer;user-select:none}
 
 /* metrics */
-.mtabs{display:flex;gap:3px;margin-left:auto;background:rgba(var(--ink-rgb),.07);padding:2px;border-radius:8px}
-.mtabs button{font-size:10.5px;padding:3px 8px;border-radius:6px;color:var(--mut);font-weight:500}
+.mtabs{display:flex;gap:4px;margin-left:auto;background:rgba(var(--ink-rgb),.07);padding:2px;border-radius:8px}
+.mtabs button{font-size:12px;padding:4px 8px;border-radius:6px;color:var(--mut);font-weight:500}
 .mtabs button.on{background:var(--cloud);color:var(--navy);box-shadow:0 1px 2px rgba(var(--shd-rgb),.12)}
-.ringwrap{display:flex;align-items:center;gap:14px}
+.ringwrap{display:flex;align-items:center;gap:12px}
 .ring{position:relative;width:88px;height:88px;flex:none}
 .ring svg{transform:rotate(-90deg)}
 .ring .rlab{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.ring .rlab b{font-family:var(--fdx);font-size:21px;font-weight:700;letter-spacing:-.02em;display:block;color:var(--navy)}
-.ring .rlab i{font-style:normal;font-family:var(--fbx);font-size:9.5px;color:var(--mut2);letter-spacing:.06em;text-transform:uppercase}
+.ring .rlab b{font-family:var(--fdx);font-size:19px;font-weight:700;letter-spacing:-.02em;display:block;color:var(--navy)}
+.ring .rlab i{font-style:normal;font-family:var(--fbx);font-size:12px;color:var(--mut2);}
 .rp{transition:stroke-dashoffset .55s cubic-bezier(.4,0,.2,1)}
 /* the ring's paints come from the theme: the track tint, and the bar's gradient
    stops (a flat colour in mono, where all three stops agree) */
@@ -351,30 +349,47 @@ select option{background:var(--pearl);color:var(--txt)}
 #rg stop:nth-of-type(2){stop-color:var(--ring2)}
 #rg stop:nth-of-type(3){stop-color:var(--ring3)}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:0}
-.legend div{display:flex;align-items:center;gap:7px;color:var(--mut)}
+.legend div{display:flex;align-items:center;gap:8px;color:var(--mut)}
 .legend b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
 .dotm{width:7px;height:7px;border-radius:50%;flex:none}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat{font-family:var(--fdx);font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--navy)}
-.statsub{font-size:11px;color:var(--mut2);margin-top:3px}
+.statsub{font-size:12px;color:var(--mut2);margin-top:4px}
 .bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:2px}
 .bar{flex:1;min-width:0;border-radius:5px 5px 3px 3px;background:var(--gradf);transition:height .45s cubic-bezier(.4,0,.2,1);min-height:3px;position:relative}
 .bar.now{box-shadow:0 0 0 1.5px var(--today)}
-.barlbl{display:flex;gap:6px;margin-top:5px;font-family:var(--fbx);font-size:9.5px;color:var(--mut2)}
+.barlbl{display:flex;gap:6px;margin-top:6px;font-family:var(--fbx);font-size:12px;color:var(--mut2)}
 .barlbl span{flex:1;text-align:center;min-width:0;overflow:hidden}
-.goalbar{margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
-.goalbar .gt{display:flex;font-size:11px;color:var(--mut);margin-bottom:6px}
+.goalbar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.goalbar .gt{display:flex;font-size:12px;color:var(--mut);margin-bottom:6px}
 .goalbar .gt b{margin-left:auto;color:var(--txt);font-variant-numeric:tabular-nums}
 .track{height:7px;border-radius:99px;background:rgba(var(--ink-rgb),.10);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px;background:var(--gradf);transition:width .55s cubic-bezier(.4,0,.2,1)}
 
 /* quick add */
-#quickadd{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-#qi{flex:1;min-width:180px;min-height:44px;padding:11px 13px;font-size:14.5px;line-height:1.4;background:var(--pearl);border:1px solid var(--line2);border-radius:var(--r2);resize:none;overflow:hidden;max-height:170px;outline:none;box-shadow:var(--shadow)}
+#quickadd{position:relative;margin-bottom:12px;flex:none}
+#qi{display:block;width:100%;min-height:44px;padding:12px 72px 12px 40px;font-size:14px;line-height:1.4;background:var(--pearl);border:1px solid var(--line2);border-radius:var(--r2);resize:none;overflow:hidden;max-height:170px;outline:none;box-shadow:var(--shadow)}
+.qbox{position:relative}
+.qicon{position:absolute;left:14px;top:14px;width:16px;height:16px;color:var(--mut);pointer-events:none}
+.qkey{position:absolute;right:12px;top:12px;font-size:12px;line-height:20px;color:var(--mut2);pointer-events:none}
+#qpanel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:120;background:var(--card);border:1px solid var(--line2);
+  border-radius:var(--r);padding:8px;box-shadow:0 4px 10px rgba(var(--shd-rgb),.14),0 18px 44px rgba(var(--shd-rgb),.26)}
+#qpanel[hidden]{display:none}
+#qres:not(:empty){margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.qhit{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:6px 12px;border-radius:8px;text-align:left;font-size:14px;color:var(--txt)}
+.qhit.act{background:rgba(var(--denim-rgb),.18)}
+.qhit.done .qt{color:var(--mut2);text-decoration:line-through}
+.qt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs{margin-left:8px;color:var(--mut);font-size:13px}
+.qw{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mut)}
+.qmore{padding:6px 12px;font-size:12px;color:var(--mut)}
+.qnew{display:flex;align-items:center;gap:8px;padding:0 4px 0 12px}
+#qnewlbl{flex:1;font-size:13px;color:var(--mut)}
+@media (hover:hover){ .qhit:hover{background:rgba(var(--ink-rgb),.07)} }
 #qi:focus{border-color:var(--denim);box-shadow:0 0 0 3px rgba(var(--denim-rgb),.24)}
 #qi::placeholder{color:var(--mut2)}
-#qd{padding:11px 10px;font-size:13px;max-width:190px;background:var(--pearl)}
-#qb{padding:11px 18px;border-radius:var(--r2);background:var(--grad);color:var(--onpri);font-weight:700;font-size:14px;letter-spacing:-.01em;transition:.15s;box-shadow:var(--shadow)}
+#qd{padding:12px 12px;font-size:13px;max-width:190px;background:var(--pearl)}
+#qb{padding:12px 16px;border-radius:var(--r2);background:var(--grad);color:var(--onpri);font-weight:700;font-size:14px;letter-spacing:-.01em;transition:.15s;box-shadow:var(--shadow)}
 #qb:active{transform:scale(.97)}
 
 /* carry tray. The slot is emptied in Notes, never hidden while full (renderTray says
@@ -385,17 +400,17 @@ select option{background:var(--pearl);color:var(--txt)}
    with first: a pearl sheen over the same cloud blue the day columns use, a pearl rim
    catching the light, a teal ring and a soft ocean glow just outside it, and more
    elevation than a column, with a 2px lift so it sits forward of the canvas. */
-.tray{border:1px solid var(--trayrim);border-radius:var(--r);padding:11px 13px;
+.tray{border:1px solid var(--trayrim);border-radius:var(--r);padding:12px 12px;
   background:var(--traybg);
   transform:translateY(-2px);
   box-shadow:var(--trayshadow);
   animation:traydrop .34s ease}
 @keyframes traydrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(-2px)}}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.trayhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.trayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 /* collapsed, the header IS the tray: no items below it, so no gap held under it */
 .tray.closed .trayhead{margin-bottom:0}
-.trayhead b{font-family:var(--fd);font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:7px}
+.trayhead b{font-family:var(--fd);font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
 /* THE ACCENT, and the one place the tray reads --today: the marker dot. --today is
    the "attention here" accent the nav already reuses, so mono gets its red and cloud
    blue its teal from the one variable and no red enters the blue palette. A real
@@ -406,13 +421,13 @@ select option{background:var(--pearl);color:var(--txt)}
 .traydot{width:7px;height:7px;border-radius:50%;background:var(--today);flex:none}
 /* the count rides the collapsed bar the way "0 open" and "0 habits" do, and stays
    put when the bar opens; it carries the auto margin, so the actions follow it */
-.traycnt{margin-left:auto;font-size:11.5px;color:var(--mut);white-space:nowrap}
-.trayhead .acts{display:flex;gap:6px}
+.traycnt{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.trayhead .acts{display:flex;gap:8px;margin-top:0;padding-top:0;border-top:none}
 /* tray only: powder keeps the controls readable now the panel behind them is brighter */
-.tbtn{font-size:11.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);color:var(--navy);background:var(--panel);transition:.15s}
+.tbtn{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line2);color:var(--navy);background:var(--panel);transition:.15s}
 .tbtn:hover{background:var(--panel2)}
 .trayitem{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(var(--ink-rgb),.13);font-size:13px}
-.trayitem .from{font-size:10.5px;color:var(--mut);background:rgba(var(--ink-rgb),.08);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.trayitem .from{font-size:12px;color:var(--mut);background:rgba(var(--ink-rgb),.08);padding:1px 8px;border-radius:99px;white-space:nowrap}
 .trayitem .t{flex:1;min-width:0;word-break:break-word}
 /* a done task can no longer reach the tray (the merge repairs it at the axis that
    made it), so this styles a state that should never appear. It exists so that a
@@ -424,8 +439,8 @@ select option{background:var(--pearl);color:var(--txt)}
 .binrow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--line)}
 .binrow .bt{flex:1;min-width:0}
 .binrow .bt b{display:block;font-size:13px;font-weight:600;color:var(--txt);word-break:break-word}
-.binrow .bt span{font-size:11px;color:var(--mut)}
-.binrow .nbtn{flex:none;font-size:11.5px;padding:6px 10px}
+.binrow .bt span{font-size:12px;color:var(--mut)}
+.binrow .nbtn{flex:none;font-size:12px;padding:6px 12px}
 
 /* board nav */
 /* the empty-slot contract, the one `#habits`, `#weekMobile` and `#tray` already keep:
@@ -433,15 +448,21 @@ select option{background:var(--pearl);color:var(--txt)}
    a band of canvas open in every view that does not draw it. #boardnav and #strip were
    the two that missed it, and in Notes (where both are emptied) they were 11px and 9px
    of dead space above the pane. */
-#boardnav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-#boardnav:not(:empty){margin-bottom:11px}
-.nbtn{padding:7px 12px;border-radius:9px;font-size:12.5px;color:var(--navy);border:1px solid var(--line);background:var(--pearl);transition:.15s;font-weight:500}
+#boardnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#boardnav:not(:empty){margin-bottom:12px}
+.nbtn{padding:8px 12px;border-radius:9px;font-size:13px;color:var(--navy);border:1px solid var(--line);background:var(--pearl);transition:.15s;font-weight:500}
 .nbtn:active{background:var(--navy);border-color:var(--navy);color:var(--on)}
 .nbtn:hover{color:var(--navy);border-color:var(--line2)}
 .nbtn.solid{background:var(--navy);border-color:rgba(var(--cloud-rgb),.32);color:var(--on)}
-#boardnav .jl{font-size:11.5px;color:var(--oncanvas);margin-left:6px}
-#boardnav input[type=date]{padding:6px 9px;font-size:12.5px;color-scheme:var(--oscheme)}
-.offnote{font-size:11.5px;color:var(--ocean);margin-left:auto;font-weight:600}
+#boardnav .jl{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:9px}
+#boardnav .jl.hint{border-radius:16px}
+/* Jump to and its date read as one control */
+#boardnav .jl.jump{border-right:none;border-radius:9px 0 0 9px;margin-right:-8px}
+#boardnav .jl.jump+input{border-radius:0 9px 9px 0;border-color:var(--line)}
+#boardnav .stickybtn{margin-left:auto}
+#boardnav .offnote~.stickybtn{margin-left:0}
+#boardnav input[type=date]{padding:6px 8px;font-size:13px;color-scheme:var(--oscheme)}
+.offnote{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin-left:auto}
 
 /* board */
 #board{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding-bottom:16px;flex:1;min-width:0;align-items:flex-start}
@@ -459,7 +480,7 @@ select option{background:var(--pearl);color:var(--txt)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .col.today{border-color:var(--today);box-shadow:0 0 0 1px rgba(var(--today-rgb),.35),var(--shadow)}
 .col.past{opacity:.66}
-.colhead{padding:11px 12px 9px;border-bottom:1px solid var(--line);flex:none;background:rgba(var(--ink-rgb),.03)}
+.colhead{padding:12px 12px 8px;border-bottom:1px solid var(--line);flex:none;background:rgba(var(--ink-rgb),.03)}
 /* a Free Floating tab header is the tab's drag handle; day column headers are not */
 .backlog .colhead{cursor:grab}
 .backlog .colhead:active{cursor:grabbing}
@@ -473,39 +494,39 @@ select option{background:var(--pearl);color:var(--txt)}
   border-radius:2px;background:var(--denim);pointer-events:none;animation:fade .18s ease}
 .col.drop-before::after{left:5px}
 .col.drop-after::after{right:5px}
-.colhead .d1{display:flex;align-items:baseline;gap:7px}
+.colhead .d1{display:flex;align-items:baseline;gap:8px}
 /* rename and delete sit together in a tab header, so they need to match each other */
-.backlog .colhead .mini{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:21px}
-.colhead .dow{font-family:var(--fdx);font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--navy);text-transform:uppercase}
-.colhead .dnum{font-family:var(--fbx);font-size:11.5px;color:var(--mut);text-transform:uppercase}
-.badge{margin-left:auto;font-family:var(--fbx);font-size:9.5px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:99px;background:rgba(var(--today-rgb),.2);color:var(--today);border:1px solid rgba(var(--today-rgb),.42)}
-.colhead .meta{font-size:11px;color:var(--mut);margin-top:3px}
-.heavy{margin-top:7px;font-size:11px;padding:5px 8px;border-radius:8px;background:rgba(var(--ink-rgb),.10);border:1px solid rgba(var(--ink-rgb),.32);color:var(--navy)}
-.colbody{overflow-y:auto;padding:9px;display:flex;flex-direction:column;gap:11px;min-height:60px}
+.backlog .colhead .mini{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:24px}
+.colhead .dow{font-family:var(--fdx);font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--navy);}
+.colhead .dnum{font-family:var(--fbx);font-size:12px;color:var(--mut);}
+.badge{margin-left:auto;font-family:var(--fbx);font-size:12px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:rgba(var(--today-rgb),.2);color:var(--today);border:1px solid rgba(var(--today-rgb),.42)}
+.colhead .meta{font-size:12px;color:var(--mut);margin-top:4px}
+.heavy{margin-top:8px;font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(var(--ink-rgb),.10);border:1px solid rgba(var(--ink-rgb),.32);color:var(--navy)}
+.colbody{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:12px;min-height:60px}
 .zone{border-radius:var(--r2);padding:2px}
 .zone.drop{outline:1.5px dashed var(--denim);outline-offset:2px;background:rgba(var(--denim-rgb),.12)}
-.zh{display:flex;align-items:center;gap:6px;font-family:var(--fbx);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:2px 3px 6px}
+.zh{display:flex;align-items:center;gap:6px;font-family:var(--fbx);font-size:12px;font-weight:700;color:var(--mut);padding:2px 4px 6px}
 .zh .pip{width:6px;height:6px;border-radius:50%;flex:none}
 .zh .lk{width:12px;height:12px;margin-left:2px;color:var(--denim);flex:none}
-.zh .n{margin-left:auto;font-weight:500;letter-spacing:0;font-size:10.5px}
+.zh .n{margin-left:auto;font-weight:500;letter-spacing:0;font-size:12px}
 .zone.locked{opacity:.55}
-.freego{font-size:11px;color:var(--teal);padding:4px 4px 6px;font-weight:600}
-.zadd{width:100%;text-align:left;font-size:11.5px;color:var(--mut2);padding:5px 6px;border-radius:7px;transition:.14s;margin-top:2px}
+.freego{font-size:12px;color:var(--teal);padding:4px 4px 6px;font-weight:600}
+.zadd{width:100%;text-align:left;font-size:12px;color:var(--mut2);padding:6px 6px;border-radius:7px;transition:.14s;margin-top:2px}
 .zadd:hover{background:rgba(var(--ink-rgb),.06);color:var(--navy)}
 
 /* task card */
-.task{background:var(--tasktile);border:1px solid var(--line);border-radius:var(--r2);padding:8px 9px;margin-bottom:6px;transition:.15s;box-shadow:0 1px 1px rgba(var(--shd-rgb),.06)}
+.task{background:var(--tasktile);border:1px solid var(--line);border-radius:var(--r2);padding:8px 8px;margin-bottom:6px;transition:.15s;box-shadow:0 1px 1px rgba(var(--shd-rgb),.06)}
 .task:hover{border-color:var(--line2);transform:translateY(-1px);box-shadow:var(--shadow)}
 .task.sel{border-color:var(--denim);background:var(--cloud);box-shadow:0 0 0 1px rgba(var(--denim-rgb),.4),var(--shadow)}
 .task.dragging{opacity:.4}
 .task.flash{animation:flash .7s ease}
 @keyframes flash{0%{background:rgba(var(--denim-rgb),.4)}100%{background:var(--tasktile)}}
 .trow{display:flex;align-items:flex-start;gap:8px}
-.ttl{flex:1;min-width:0;font-size:13.5px;line-height:1.35;word-break:break-word;cursor:pointer}
+.ttl{flex:1;min-width:0;font-size:14px;line-height:1.35;word-break:break-word;cursor:pointer}
 .task.done .ttl{color:var(--mut2);text-decoration:line-through}
-.subn{font-family:var(--fbx);font-size:10.5px;color:var(--mut2);white-space:nowrap;margin-top:2px}
+.subn{font-family:var(--fbx);font-size:12px;color:var(--mut2);white-space:nowrap;margin-top:2px}
 .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.abtn{font-size:11px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);color:var(--mut);background:var(--panel);transition:.14s;white-space:nowrap}
+.abtn{font-size:12px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);color:var(--mut);background:var(--panel);transition:.14s;white-space:nowrap}
 .abtn:hover{color:var(--navy);border-color:var(--line2);background:var(--panel2)}
 .abtn.m{color:var(--must-t);border-color:rgba(var(--must-rgb),.4)}
 .abtn.s{color:var(--should-t);border-color:rgba(var(--should-rgb),.45)}
@@ -515,42 +536,42 @@ select option{background:var(--pearl);color:var(--txt)}
    the same idiom the day strip already uses. */
 .abtn.del{color:var(--navy);border-color:var(--line2)}
 .abtn.del:active{background:var(--navy);border-color:var(--navy);color:var(--on)}
-.acts select{font-size:11px;padding:3px 6px;border-radius:7px}
+.acts select{font-size:12px;padding:4px 6px;border-radius:7px}
 .sbody{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.sub{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;padding:2px 0}
+.sub{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:2px 0}
 .sub.dragging{opacity:.4}
 .sub .st{flex:1;min-width:0;word-break:break-word;line-height:1.3}
 .sub.done .st{color:var(--mut2);text-decoration:line-through}
-.sbox{width:14px;height:14px;border-radius:5px;border:1.5px solid var(--line2);flex:none;margin-top:2px;display:grid;place-items:center;font-size:9px;color:transparent;transition:.15s}
+.sbox{width:14px;height:14px;border-radius:5px;border:1.5px solid var(--line2);flex:none;margin-top:2px;display:grid;place-items:center;font-size:12px;color:transparent;transition:.15s}
 .sbox.on{background:var(--done);border-color:var(--done);color:var(--onpri)}
-.saddrow{display:flex;gap:5px;margin-top:3px}
-.saddrow input{flex:1;padding:5px 8px;font-size:12px;border-radius:7px;min-width:0}
-.zaddrow .addcancel{flex:none;padding:5px 9px;color:var(--mut)}
+.saddrow{display:flex;gap:6px;margin-top:4px}
+.saddrow input{flex:1;padding:6px 8px;font-size:12px;border-radius:7px;min-width:0}
+.zaddrow .addcancel{flex:none;padding:6px 8px;color:var(--mut)}
 [contenteditable]{outline:none;border-bottom:1.5px solid var(--denim);padding-bottom:1px}
 
 /* habits: a commitment band under the board, same surface language as a column */
 #habits:not(:empty){margin-top:2px;padding-bottom:16px;flex:none}
-.hpanel{background:var(--cloud);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:11px 13px}
-.hhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.hhead b{font-family:var(--fd);font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:7px}
+.hpanel{background:var(--cloud);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 12px}
+.hhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hhead b{font-family:var(--fd);font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
 .hhead b::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
-.hhead .hsub{font-size:11.5px;color:var(--mut)}
+.hhead .hsub{font-size:12px;color:var(--mut)}
 .hhead .mini{margin-left:auto}
 .hhead .hcnt{margin-left:auto;color:var(--mut2)}
-.hgridwrap{overflow-x:auto;margin-top:9px}
-.hgrid{display:grid;grid-template-columns:minmax(110px,1fr) repeat(6,40px) auto auto;gap:3px 4px;align-items:center}
-.hdow{text-align:center;font-family:var(--fbx);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2)}
+.hgridwrap{overflow-x:auto;margin-top:8px}
+.hgrid{display:grid;grid-template-columns:minmax(110px,1fr) repeat(6,40px) auto auto;gap:4px 4px;align-items:center}
+.hdow{text-align:center;font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut2)}
 .hdow.now{color:var(--today)}
 .hname{font-size:13px;line-height:1.3;word-break:break-word;padding:2px 4px;border-radius:6px;cursor:pointer}
 .hname:hover{background:rgba(var(--ink-rgb),.06)}
 .hbox{width:19px;height:19px;justify-self:center;margin-top:0}
 .hdash{text-align:center;color:var(--mut2);opacity:.55;font-size:12px;user-select:none}
-.hday{font-size:10px;padding:4px 0;border-radius:7px;border:1px solid var(--line);color:var(--mut);background:var(--cloud);transition:.14s}
+.hday{font-size:12px;padding:4px 0;border-radius:7px;border:1px solid var(--line);color:var(--mut);background:var(--cloud);transition:.14s}
 .hday:hover{border-color:var(--line2);color:var(--navy)}
 .hday:active{transform:scale(.93)}
 .hday.on{background:var(--pearl);border-color:var(--denim);color:var(--navy);font-weight:600}
-.haddrow{display:flex;gap:6px;margin-top:10px}
-.haddrow input{flex:1;padding:7px 9px;font-size:13px;min-width:0}
+.haddrow{display:flex;gap:6px;margin-top:8px}
+.haddrow input{flex:1;padding:8px 8px;font-size:13px;min-width:0}
 .haddrow .nbtn{flex:none}
 @media (max-width:900px){
   .hgrid{grid-template-columns:minmax(88px,1fr) repeat(6,34px) auto auto}
@@ -563,41 +584,41 @@ select option{background:var(--pearl);color:var(--txt)}
 #habitsRail:empty,#weekRail:empty,#weekMobile:empty{display:none}
 #weekMobile:not(:empty){padding-bottom:16px}
 .hcard .kh .mini,.wcard .kh .mini{text-transform:none;letter-spacing:0;font-weight:500}
-.hrdow,.hrcells{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;justify-items:center;align-items:center}
+.hrdow,.hrcells{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;justify-items:center;align-items:center}
 .hrdow{margin-bottom:2px}
 .hrail .hdow{padding:2px 0}
-.hrname{display:flex;align-items:center;gap:5px;margin-top:8px}
+.hrname{display:flex;align-items:center;gap:6px;margin-top:8px}
 .hrname .hname{flex:1;min-width:0;padding:1px 4px}
-.hrcells{margin-top:3px}
+.hrcells{margin-top:4px}
 .hrcells .hbox{width:20px;height:20px}
 .hrcells .hday{width:100%;min-height:24px}
-.hcard .haddrow{margin-top:11px}
+.hcard .haddrow{margin-top:12px}
 .hcard .haddrow input,.wcard .fadd input{font-size:13px}
 .wcard .ftxt span{cursor:pointer}
 
 /* calendar */
 #cal{flex:1;overflow-y:auto;padding-bottom:16px;min-width:0}
-.calbar{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
-.calbar h2{font-family:var(--fd);font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--navy)}
-.chip{font-size:11.5px;padding:4px 10px;border-radius:99px;background:rgba(var(--teal-rgb),.18);border:1px solid rgba(var(--teal-rgb),.38);color:var(--teal);display:inline-flex;align-items:center;gap:7px}
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.calbar h2{font-family:var(--fd);font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0;color:var(--oncanvas)}
+.chip{font-size:12px;padding:4px 12px;border-radius:99px;background:rgba(var(--teal-rgb),.18);border:1px solid rgba(var(--teal-rgb),.38);color:var(--teal);display:inline-flex;align-items:center;gap:8px}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
-.caldow div{text-align:center;font-family:var(--fbx);font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut2);padding:2px}
-.cell{min-height:74px;border-radius:var(--r2);padding:6px 7px;border:1px solid var(--line);background:var(--card);transition:.15s;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.caldow{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.caldow div{text-align:center;font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut);padding:2px}
+.cell{min-height:74px;border-radius:var(--r2);padding:6px 8px;border:1px solid var(--line);background:var(--card);transition:.15s;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .cell:hover{background:var(--panel)}
 .cell.blank{border:none;background:none;cursor:default;min-height:0}
 .cell.today{border-color:var(--today)}
 .cell.sel{border-color:var(--denim);background:rgba(var(--denim-rgb),.14)}
 .cell .n{font-family:var(--fbx);font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .cell.today .n{color:var(--today);font-weight:700}
-.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
 .dots i{width:6px;height:6px;border-radius:50%;display:block}
-.dots .more{font-size:9px;color:var(--mut2);line-height:6px}
-.cell .allok{font-size:11px;color:var(--today)}
-.dpanel{margin-top:16px}
-.dphead{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
-.dphead b{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--navy)}
-.dpadd{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.dots .more{font-size:12px;color:var(--mut2);line-height:6px}
+.cell .allok{font-size:12px;color:var(--today)}
+.dpanel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px 16px}
+.dphead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.dphead b{font-family:var(--fd);font-size:16px;font-weight:600;color:var(--navy)}
+.dpadd{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dpadd input{flex:1;min-width:160px}
 .dplist{max-width:640px}
 
@@ -608,14 +629,15 @@ select option{background:var(--pearl);color:var(--txt)}
    the meta line the 11px muted small print. The body is a contenteditable div, so
    it grows with its text and .noteed is the scroller: no inner scrollbar box. */
 #notes{flex:1;min-width:0;gap:14px;padding-bottom:16px;align-items:stretch;overflow:hidden}
+.notelist>*{flex:none}
 .notelist{width:272px;flex:none;display:flex;flex-direction:column;gap:7px;background:var(--cloud);
   border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:11px;overflow-y:auto}
 #noteSearch{width:100%;font-size:13px;background:var(--pearl)}
-#noteRows{display:flex;flex-direction:column;gap:7px}
+#noteRows{display:flex;flex-direction:column;gap:8px}
 .noterow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;
-  padding:8px 10px;border-radius:var(--r2);border:1px solid transparent;transition:.15s}
+  padding:8px 12px;border-radius:var(--r2);border:1px solid transparent;transition:.15s}
 .noterow.on{background:var(--pearl);border-color:var(--line2);box-shadow:var(--shadow)}
-.noterow .nt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--txt);max-width:100%}
+.noterow .nt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--txt);max-width:100%}
 .noterow .nt svg{width:11px;height:11px;flex:none;color:var(--denim)}
 .noterow .ntx{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (hover:hover){ .noterow:hover{background:rgba(var(--ink-rgb),.06)} .noterow.on:hover{background:var(--pearl)} }
@@ -633,10 +655,10 @@ select option{background:var(--pearl);color:var(--txt)}
 .notemv svg{width:15px;height:15px;display:block}
 .fldhead{display:flex;align-items:center;gap:6px;padding:8px 4px 2px;margin-top:2px}
 .fldhead svg.fico{width:12px;height:12px;flex:none;color:var(--mut2)}
-.fldname{font-family:var(--fbx);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fldhead .fn{font-size:10.5px;color:var(--mut2);margin-left:auto}
+.fldname{font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fldhead .fn{font-size:12px;color:var(--mut2);margin-left:auto}
 .fldhead .mini{flex:none}
-.fldempty{font-size:11px;color:var(--mut2);font-style:italic;padding:2px 4px 4px 16px}
+.fldempty{font-size:12px;color:var(--mut2);font-style:italic;padding:2px 4px 4px 16px}
 /* the folder chooser's options, on the modal surface */
 .mvlist{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px}
 .noteed{flex:1;min-width:0;overflow-y:auto;padding:2px 6px 18px 0}
@@ -652,18 +674,18 @@ select option{background:var(--pearl);color:var(--txt)}
 #noteTitle{width:100%;min-width:0;border:none;background:transparent;box-shadow:none;border-radius:0;
   padding:0 0 6px;font-family:var(--fd);font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--navy)}
 #noteTitle:focus{border:none;box-shadow:none}
-.notemeta{display:flex;align-items:center;gap:6px;padding:0 0 7px;flex-wrap:wrap}
-#noteMeta{font-size:11px;color:var(--mut2);margin-right:auto}
-.nact{font-size:11.5px;font-weight:500;color:var(--mut);padding:4px 9px;border-radius:7px;
+.notemeta{display:flex;align-items:center;gap:6px;padding:0 0 8px;flex-wrap:wrap}
+#noteMeta{font-size:12px;color:var(--mut2);margin-right:auto}
+.nact{font-size:12px;font-weight:500;color:var(--mut);padding:4px 8px;border-radius:7px;
   border:1px solid transparent;transition:.15s}
 @media (hover:hover){ .nact:hover{color:var(--navy);border-color:var(--line)} }
 .nact:active{transform:scale(.95)}
 .nact.on{color:var(--denim);border-color:var(--line)}
 /* the toolbar: one quiet strip, always there while a note is open. Small letterform
    buttons, palette swatches, list glyphs, the page select at the end. */
-.ntools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 0 7px;
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
-.ntb{min-width:28px;padding:4px 7px;border-radius:7px;font-size:12.5px;font-weight:600;
+.ntools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 0 8px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px}
+.ntb{min-width:28px;padding:4px 8px;border-radius:7px;font-size:13px;font-weight:600;
   color:var(--mut);border:1px solid transparent;transition:.15s;line-height:1.25}
 @media (hover:hover){ .ntb:not([disabled]):hover{color:var(--navy);border-color:var(--line)} }
 .ntb:not([disabled]):active{transform:scale(.93)}
@@ -677,13 +699,13 @@ select option{background:var(--pearl);color:var(--txt)}
    transparent, the press lands on #noteTools instead, which does prevent it. */
 .ntb[disabled]{opacity:.34;cursor:default;pointer-events:none}
 .ntb .swc{display:inline-block;width:13px;height:13px;border-radius:4px;border:1px solid var(--line2);vertical-align:-2px}
-.ntb .a1{font-size:10.5px}.ntb .a2{font-size:12.5px}.ntb .a3{font-size:15.5px}
+.ntb .a1{font-size:12px}.ntb .a2{font-size:13px}.ntb .a3{font-size:16px}
 .ntb.stepb{display:inline-flex;align-items:center;justify-content:center}
 .ntb.stepb svg{width:15px;height:15px}
-.ntsep{width:1px;height:15px;background:var(--line);margin:0 5px;flex:none}
-#notePage{margin-left:auto;font-size:12px;padding:4px 7px;background:var(--pearl)}
+.ntsep{width:1px;height:15px;background:var(--line);margin:0 6px;flex:none}
+#notePage{margin-left:auto;font-size:12px;padding:4px 8px;background:var(--pearl)}
 #noteBody{width:100%;border:none;background:transparent;box-shadow:none;border-radius:0;
-  padding:0 0 8px;min-height:240px;font-size:15px;line-height:1.7;color:var(--txt);outline:none;
+  padding:0 0 8px;min-height:240px;font-size:16px;line-height:1.7;color:var(--txt);outline:none;
   white-space:pre-wrap;overflow-wrap:break-word}
 #noteBody:empty::before{content:attr(data-ph);color:var(--mut2);pointer-events:none}
 /* formatted content: every colour and size is one the app already uses */
@@ -746,192 +768,44 @@ select option{background:var(--pearl);color:var(--txt)}
      901px band and the narrow layout keeps the pad at the end of the flow.
    The textarea is STATIC markup, never rebuilt by a render, so its caret and
    its native undo survive every foreign render for free, the #qi trick.
-   SIZE: the pad's HEIGHT is 92 at the base and every placement now overrides it.
-   The corner used to be the one that could not, and the reason it can now is not a
-   new measurement of the corner: it is that .colbody gained a padding-bottom, so a
-   column has scroll to put its tail clear of the corner instead of ending under it.
-   The refusals that remain are still measurements, not preferences:
-   - THE CORNER GROWS, BUT ONLY AGAINST THAT RESERVATION, and never past the point
-     where a centred add control meets it. It is an overlay on the board, so every
-     pixel it gains is a pixel of board it covers AT REST; the reservation is what
-     makes "at rest" stop being the whole story, because the column can now always
-     be scrolled clear. What it does not fix is a control the corner reaches with
-     the column already at its end, and that is what caps the middle band: at 1280
-     the auditor centres a day column's "+ add" at x=794, exactly the 464px
-     corner's left edge, and from there only height is left to decide it. Measured
-     with the reservation in place, 152 passes and 154 fails, and 152 itself
-     flickered between 0 and 2 misses across runs, so the corner takes 130 there
-     and stands 23px inside a cliff rather than on it. From 901 to 1199 the corner
-     is only 232px wide and never reaches that control at all, so it takes the full
-     184 and audits clean at 260. Above 1000px of viewport height the 1280 cap goes
-     too, on the axis that imposed it. The (794,625) defect this comment used to
-     record as permanent was a corner grown WITHOUT the reservation; it is the
-     reservation that was missing, not the room.
-   - NOTES IS WALLED AT 1024 BUT NOT AT 1280, and neither the move to the foot nor
-     the move back to the top changed which. Above the pane or below it, the strip
-     is the same block of the same column flex, so .noteed pays its height either
-     way; a move buys placement, not room. What Notes did win back is the carry
-     tray, which is no longer drawn in this view at all. At 1024
-     the doubled pad measured 571px of content into 502px of pane, a scroll on a
-     short note. At 1280 the pane pays the 92px and a short note still fits.
-   - the narrow flow keeps its 168. Height is uncovered there but it is not free
-     of scroll: a near-empty board at 820 measures exactly 1180 of 1180, so any
-     addition starts a scroll that was not there, and 336px of scratch pad is most
-     of a phone screen with the keyboard up. Doubled once (84 to 168), not twice.
-   So on a 1024 tablet the pad still does not grow on the WIDTH axis in either
-   placement, and Notes there still cannot pay a taller pad; what changed is that
-   the board can, because the column now reserves the room rather than the corner
-   simply sitting on it. The board is still the thing this panel is not allowed to
-   eat, and the reservation is how it eats nothing. */
+   ON THE BOARD IT IS DOCKED, since 2026-12-28. It used to float over the bottom right
+   corner on two padding reservations, and it covered whatever stood there until the
+   board was scrolled. A track of its own takes room instead: nothing is ever under it,
+   and shutting it (its header, or Sticky note in the board row) gives the room back. */
 #main{position:relative}
-/* the corner keeps its 232px here and doubles only in the band below, where the
-   board has the room. This is the base, so it is also what 901 to 1199px gets. */
-#sticky{position:absolute;right:22px;bottom:18px;width:232px;z-index:40;
-  background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);
-  box-shadow:var(--shadow);padding:8px 10px 9px;display:flex;flex-direction:column;gap:3px}
-.stickycap{font-family:var(--fbx);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut2)}
-/* 92px is the BASE, and since the corner took a height of its own it is reached by
-   exactly ONE placement: the Notes strip from 901 to 1199px. The corner overrides it
-   in every band it appears in and the narrow flow overrides it below 900. */
+#sticky{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);
+  box-shadow:var(--shadow);padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#sticky.shut{padding-bottom:8px}
+#sticky.shut #stickyPad{display:none}
+.stickycap{display:flex;align-items:center;gap:8px;min-height:24px;font-family:var(--fbx);font-size:14px;font-weight:600;color:var(--navy);text-align:left;padding:0}
 #stickyPad{width:100%;height:92px;resize:none;border:none;background:transparent;box-shadow:none;
-  border-radius:0;padding:0;font-size:12.5px;line-height:1.5;color:var(--txt);outline:none;overflow-y:auto}
-#stickyPad::placeholder{color:var(--mut2)}
+  border-radius:0;padding:0;font-size:13px;line-height:1.5;color:var(--txt);outline:none;overflow-y:auto}
+#stickyPad::placeholder{color:var(--mut)}
 @media (min-width:901px){
-  /* order:-1, deliberately: the strip is the FIRST block of the content column, so
-     it stands at the TOP right of the content area with the list and the editor
-     below it. In flow, never floated, which is what makes covering the editor's
-     own controls impossible rather than merely unlikely. The 10px is the gap down
-     to the pane. This is the rule the 2026-08-13 pass changed; changed back here,
-     rather than overridden from somewhere else. */
-  #sticky[data-pos="top"]{position:static;order:-1;align-self:flex-end;width:464px;margin:0 0 10px}
-  /* the corner's clearance at the end of the board's sideways scroll: it tracks
-     the corner's own width, or the last column slides back under it */
-  #main.stickycorner #board{padding-right:264px}
-  /* ---------- THE VERTICAL TWIN OF THAT RESERVATION ----------
-     #board reserves the corner's WIDTH at the end of the scroll it has, which is
-     sideways. This reserves the corner's HEIGHT at the end of the scroll a COLUMN
-     has, which is .colbody's: #board is overflow-y:hidden and .col is overflow:hidden,
-     so .colbody is the only thing in a column that scrolls vertically. Measured
-     before it was written, not assumed.
-     WHAT IT BUYS. Without it a column whose content happens to end inside the
-     corner's band has no scroll at all to clear it: the tail, the "+ add" row
-     included, simply sits under the pad, which is the residual risk 16 named and
-     the mechanism behind the (794,625) defect. With it the scroller always keeps at
-     least the corner's height plus its 18px offset of room past the last control, so
-     scrolling a column to its end always puts that control clear of the corner. The
-     guarantee is the inequality, not the number: reservation >= corner height + 18,
-     asserted directly the way Section 13 asserts the width one, so it holds by
-     construction at whatever size the corner is rather than by luck at one.
-     WHAT IT COSTS, stated rather than discovered: the padding is content, so a
-     column that used to end with its last card now ends with a band of its own
-     surface below it, and a short column grows until it meets .col's max-height.
-     That is the price of the tail being reachable, and it is the same shape of price
-     #board's padding-right pays sideways.
-     249 = 221 (a 184px pad plus 37px of cap, gap, padding and border) + 18 + 10 of
-     slack, the same 10px the width reservation carries. */
-  #main.stickycorner .colbody{padding-bottom:249px}
-  /* THE CORNER'S HEIGHT IN THIS BAND IS 184, matching the Notes strip, because here
-     the corner is 232px WIDE and never reaches a day column's add control at all.
-     Measured clean with the reservation in place at 901x700, 1024x700, 1024x768,
-     1199x700 and 1199x768, and still clean at a 260px pad on every one of them, so
-     184 stands 76px inside the wall rather than against it. */
-  #sticky[data-pos="corner"] #stickyPad{height:184px}
+  /* Notes: the strip above the page */
+  #sticky[data-pos="top"]{order:-1;align-self:flex-end;width:464px;margin:0 0 10px}
+  /* Board: a docked track. It never overlays #board, so no column needs a reservation */
+  #main.stickydock{display:grid;grid-template-columns:minmax(0,1fr) 232px;column-gap:12px;
+    grid-template-rows:auto auto auto minmax(0,1fr)}
+  #main.stickydock>*{grid-column:1/-1}
+  #main.stickydock>#quickadd{grid-row:1}
+  #main.stickydock>#tray{grid-row:2}
+  #main.stickydock>#boardnav{grid-row:3}
+  #main.stickydock>#board{grid-column:1;grid-row:4;min-height:0}
+  #main.stickydock>#sticky{grid-column:2;grid-row:4;align-self:start;height:min(420px,calc(100% - 16px))}
+  #main.stickydock #stickyPad{flex:1;height:auto;min-height:0}
 }
-/* THE CORNER DOUBLES ONLY WHERE THE BOARD HAS THE ROOM. Measured, and the wall is
-   hard: at 1024 the board is 684px wide and the second day column's "+ add" sits
-   with its centre at x=738, so a corner wider than about 264px covers that centre
-   and the control stops being hit-testable at rest. The viewport pass caught it
-   as 48 to 72 misses on tablet-1024 in the ordinary boot-tray and enter-chain
-   states, and no width or height between the old size and the doubled one clears
-   it there: the 1024 board has no room to give on either axis. Above 1200px it
-   does, and the pass is clean at 464px. So the corner is 232px from 901 to 1199
-   and 464px above that, and the reservation moves with it. The alternative was a
-   corner that buries a control on a common tablet, which is not a size choice. */
 @media (min-width:1200px){
-  #sticky{width:464px}
-  #main.stickycorner #board{padding-right:496px}
-  /* Notes keeps its 184: the pane can pay it at 1280 where the 1024 pane cannot. */
+  #main.stickydock{grid-template-columns:minmax(0,1fr) 268px}
   #sticky[data-pos="top"] #stickyPad{height:184px}
-  /* THE CORNER COMES BACK DOWN WHERE IT IS 464px WIDE, and the cause is horizontal
-     before it is vertical. The auditor reaches a control by scrolling it into view
-     first, block and inline centred, so what decides is where a centred add control
-     lands. At 1280 the content area is 940px and the board scrolls, so that centring
-     puts a day column's "+ add" centre at x=794, which is EXACTLY the corner's left
-     edge (1280 less the 22px offset less 464). From there nothing but the vertical
-     relationship is left, and at 800px of viewport the board is 439px tall.
-     MEASURED, with the reservation above already in place: 152 passes, 154 fails,
-     and 152 itself flickered between 0 and 2 misses across runs. That is a cliff,
-     not a size. 130 stands 23px inside it and still audits clean with the board 40px
-     shorter than the seed's own tray leaves it, which is two more tray rows; 138
-     survives 20px of that and 145 survives none. So 130, and the headroom is the
-     reason rather than the number being pretty.
-     At 1920 the same centring lands the add at x=1114 against a corner beginning at
-     1434, so it is not width that binds at every wide size: it is height, at this
-     one. Which is what the band below is for. */
-  #sticky[data-pos="corner"] #stickyPad{height:130px}
-  /* 195 = 167 (the 130px pad plus 37 of chrome) + 18 + 10, the same inequality */
-  #main.stickycorner .colbody{padding-bottom:195px}
-  /* THE LIST FILLS THE BAND BESIDE THE STRIP, and the cause is what moves, not the
-     pane. The strip is a row of #main's column, so everything after it began 231px
-     down (14 padding, 221 of strip, 10 of margin) and the canvas to its left drew
-     nothing: 476x221 at 1280, 636x221 at 1440. So #main becomes a two-column grid
-     here and #notes hands its own children over with display:contents, which is
-     the one thing that lets the list take column ONE across BOTH rows while the
-     strip and the editor stack in column two. No negative margin, nothing pulled.
-     NOTHING MOVES RIGHT AND NOTHING SHRINKS. Column two is the pane minus the list
-     and the gap, so it ends where the pane ends: the strip keeps 464px and lands
-     on exactly the x it had (800 to 1264 at 1280, 960 to 1424 at 1440), the editor
-     keeps its 654px and its 648px page, and the editor still starts below the
-     strip. The list is the only thing that changes: 540px tall to 771px, starting
-     at the top of the content area. 190x221 of canvas is still bare above the
-     editor at 1280; that is the strip's width talking and only a narrower strip
-     could buy it back.
-     ONLY HERE. At 901 to 1199 column two would be narrower than the strip itself
-     (398px against 464px at 1024), so the strip would overflow back across the
-     list; that band keeps the stacked flow, where the band is 129px rather than
-     221px. Under 900px there is no band at all, the strip is last in the flow.
-     AND AT 1554px THE 190x221 GOES TOO, because the strip stops being a row and
-     becomes the third grid track: see the band below this one. That width is the
-     first at which the dead canvas this grid leaves beside the strip would exceed
-     the strip itself, so from there the row costs more than the feature takes and
-     the strip goes beside the pane instead, at whatever width the row leaves it.
-     THE EMPTY SLOTS span the full width. #tray, #boardnav, #strip, #habits and
-     #weekMobile are all guaranteed empty in a wide Notes view (renderTray returns
-     early on the view, renderNav empties the two board slots, and renderHabits and
-     renderWeekly host in the rail whenever wideLayout()), so this decides nothing
-     visible; it means a slot that somehow drew would be a row of its own rather
-     than a squeeze on the list's column.
-     The display:contents is !important because render() writes #notes's display
-     inline. It applies only while .stickytop is set, which is only while Notes is
-     the view, so the inline display:none that hides #notes everywhere else still
-     wins. Same override the rail's .railhide already makes. */
   #main.stickytop{display:grid;grid-template-columns:272px minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);column-gap:14px;padding-bottom:16px}
   #main.stickytop>#notes{display:contents!important}
   #main.stickytop .notelist{grid-column:1;grid-row:1/3}
-  /* align-self on a grid item is the BLOCK axis, so the strip's flex-end no longer
-     means "right": justify-self is what keeps it against the pane's right edge. */
   #main.stickytop #sticky{grid-column:2;grid-row:1;justify-self:end;align-self:start}
   #main.stickytop .noteed{grid-column:2;grid-row:2}
   #main.stickytop>#tray,#main.stickytop>#boardnav,#main.stickytop>#strip,
   #main.stickytop>#habits,#main.stickytop>#weekMobile{grid-column:1/-1}
-}
-/* ---------- a TALL viewport pays the full 184, and the axis is deliberate ----------
-   The band above is capped by height, not by width: once the centred add control sits
-   on the 464px corner's left edge at 1280, the only question left is how far up the
-   board the corner reaches, and that is viewport height. So the cap lifts on the axis
-   that imposed it rather than on the one that happens to be nearby. This is the first
-   height query in the sheet and it is here for that reason alone.
-   MEASURED at a 184px pad with the reservation: at 1000px of viewport the board is
-   639px and the pass is clean at 1200, 1280, 1440 and 1920 wide. 1000 rather than 900
-   is the headroom: at 1280x900 the worst control clears the corner by 25px, at
-   1280x1000 by 125px, and 25px is one tray row away from being a cliff again.
-   The corner is then the same 464x221 the Notes strip is, which is what was asked
-   for; it is simply not affordable on a 800px-tall screen and the sheet says so in
-   two bands instead of pretending one number fits both. */
-@media (min-width:1200px) and (min-height:1000px){
-  #sticky[data-pos="corner"] #stickyPad{height:184px}
-  #main.stickycorner .colbody{padding-bottom:249px}
 }
 /* ---------- 1554px and up: the strip stops being a row and becomes a COLUMN ----------
    The 1200px grid handed the list the band beside the strip, but the strip itself was
@@ -983,7 +857,7 @@ select option{background:var(--pearl);color:var(--txt)}
   #main.stickytop #sticky{grid-column:3;grid-row:1;margin:0;width:auto;justify-self:stretch}
 }
 @media (max-width:900px){
-  #sticky{position:static;width:auto;margin:10px 0 4px}
+  #sticky{margin:12px 0 4px}
   /* 168, not 336: the near-empty board at 820 is exactly 1180 of 1180, so doubling
      again starts a scroll that was not there. 16px keeps the browser from zooming
      the page when the field takes focus. */
@@ -998,7 +872,7 @@ select option{background:var(--pearl);color:var(--txt)}
   .notewrap{width:auto;max-width:none}
   /* 16px keeps the browser from zooming the page when the field takes focus */
   #noteSearch{font-size:16px;min-height:44px}
-  #noteTitle{font-size:17px;min-height:44px}
+  #noteTitle{font-size:19px;min-height:44px}
   #noteBody{min-height:40vh;font-size:16px}
 }
 
@@ -1006,28 +880,28 @@ select option{background:var(--pearl);color:var(--txt)}
    quick-add destination select, since neither can be styled and the OS blue highlight
    fights the palette. Touch devices keep the native controls. */
 .popover{position:fixed;z-index:250;background:var(--card);border:1px solid var(--line2);
-  border-radius:var(--r);padding:9px;box-shadow:0 4px 10px rgba(var(--shd-rgb),.14),0 18px 44px rgba(var(--shd-rgb),.26);
+  border-radius:var(--r);padding:8px;box-shadow:0 4px 10px rgba(var(--shd-rgb),.14),0 18px 44px rgba(var(--shd-rgb),.26);
   animation:drop .2s cubic-bezier(.2,.7,.3,1);outline:none}
 .plist{max-height:min(340px,62vh);overflow-y:auto;display:flex;flex-direction:column;gap:1px}
-.pgl{font-family:var(--fbx);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);padding:8px 9px 4px}
-.popt{display:block;width:100%;text-align:left;font-size:13px;padding:7px 10px;border-radius:7px;
+.pgl{font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut2);padding:8px 8px 4px}
+.popt{display:block;width:100%;text-align:left;font-size:13px;padding:6px 12px;border-radius:7px;
   color:var(--txt);border:1px solid transparent;transition:.14s;white-space:nowrap}
 .popt:hover,.popt.act{background:rgba(var(--ink-rgb),.07);color:var(--navy)}
 .popt.on{background:rgba(var(--denim-rgb),.16);border-color:var(--denim);color:var(--navy);font-weight:600}
-.phead{display:flex;align-items:center;gap:6px;margin-bottom:7px}
-.phead b{flex:1;text-align:center;font-family:var(--fd);font-size:13.5px;font-weight:600;letter-spacing:-.01em;color:var(--navy)}
-.phead .nbtn{padding:4px 10px;font-size:12px}
+.phead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.phead b{flex:1;text-align:center;font-family:var(--fd);font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--navy)}
+.phead .nbtn{padding:4px 12px;font-size:12px}
 .pdow{display:grid;grid-template-columns:repeat(7,34px);gap:2px;margin-bottom:2px}
-.pdow span{text-align:center;font-family:var(--fbx);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);padding:2px 0}
+.pdow span{text-align:center;font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut2);padding:2px 0}
 .pgrid{display:grid;grid-template-columns:repeat(7,34px);gap:2px}
 .pday{height:31px;display:grid;place-items:center;border-radius:7px;border:1px solid transparent;
-  font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--txt);transition:.14s}
+  font-size:13px;font-variant-numeric:tabular-nums;color:var(--txt);transition:.14s}
 .pday:hover{background:var(--panel)}
 .pday.today{border-color:var(--today);color:var(--today);font-weight:700}
 .pday.on{border-color:var(--denim);background:rgba(var(--denim-rgb),.14)}
 .pday.act{border-color:var(--denim);background:rgba(var(--denim-rgb),.22)}
-.pfoot{display:flex;gap:6px;margin-top:8px;padding-top:9px;border-top:1px solid var(--line)}
-.pfoot .nbtn{flex:1;padding:6px 10px;font-size:12px}
+.pfoot{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.pfoot .nbtn{flex:1;padding:6px 12px;font-size:12px}
 /* the custom layer replaces the built-in popup on pointer devices, so hide its icon
    there, and repaint the focused segment, which is the last place OS blue could show */
 @media (hover:hover){
@@ -1041,37 +915,37 @@ select option{background:var(--pearl);color:var(--txt)}
 /* modal / toast */
 .mback{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);z-index:200;display:grid;place-items:center;padding:20px;animation:fade .18s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.modal{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:22px;max-width:560px;width:100%;max-height:82vh;overflow-y:auto;animation:drop .24s cubic-bezier(.2,.7,.3,1);box-shadow:0 24px 60px rgba(var(--shd-rgb),.28)}
+.modal{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:560px;width:100%;max-height:82vh;overflow-y:auto;animation:drop .24s cubic-bezier(.2,.7,.3,1);box-shadow:0 24px 60px rgba(var(--shd-rgb),.28)}
 .modal h3{font-family:var(--fd);font-size:19px;font-weight:600;margin:0 0 12px;letter-spacing:-.02em;color:var(--navy)}
-.modal p{font-size:13.5px;color:var(--mut);margin:0 0 11px;line-height:1.55}
+.modal p{font-size:14px;color:var(--mut);margin:0 0 12px;line-height:1.55}
 .modal p b{color:var(--txt)}
 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.mrow button{padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--navy);background:var(--panel)}
+.mrow button{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--navy);background:var(--panel)}
 .mrow button.pri{background:var(--grad);color:var(--onpri);border-color:transparent}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:300}
-.toast{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;background:var(--navy);color:var(--on);border:1px solid rgba(var(--ink-rgb),.5);font-size:13px;box-shadow:0 12px 40px rgba(var(--shd-rgb),.4)}
-.toast button{font-size:12.5px;font-weight:700;color:var(--toastact);padding:3px 8px;border-radius:7px}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--navy);color:var(--on);border:1px solid rgba(var(--ink-rgb),.5);font-size:13px;box-shadow:0 12px 40px rgba(var(--shd-rgb),.4)}
+.toast button{font-size:13px;font-weight:700;color:var(--toastact);padding:4px 8px;border-radius:7px}
 .toast button:hover{background:rgba(var(--toastact-rgb),.2)}
-.empty{font-size:12px;color:var(--mut2);padding:10px 4px;font-style:italic}
+.empty{font-size:12px;color:var(--mut2);padding:8px 4px;font-style:italic}
 
 /* sync panel */
-.syncrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.syncrow input{flex:1;min-width:190px;font-size:12.5px;letter-spacing:.02em;
+.syncrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.syncrow input{flex:1;min-width:190px;font-size:13px;letter-spacing:.02em;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--pearl)}
-.syncstat{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.5;color:var(--mut);
-  background:var(--pearl);border:1px solid var(--line);border-radius:var(--r2);padding:9px 11px;margin-bottom:12px}
-.syncstat .sdot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px;background:var(--mut2)}
+.syncstat{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--mut);
+  background:var(--pearl);border:1px solid var(--line);border-radius:var(--r2);padding:8px 12px;margin-bottom:12px}
+.syncstat .sdot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px;background:var(--mut2)}
 .syncstat.busy .sdot{background:var(--denim)}
 .syncstat.synced .sdot{background:var(--okdot)}
 .syncstat.offline .sdot{background:var(--ocean)}
 .syncstat.error .sdot,.syncstat.conflict .sdot{background:var(--navy)}
-.synchint{font-size:11.5px!important;color:var(--mut2)!important;line-height:1.5}
+.synchint{font-size:12px!important;color:var(--mut2)!important;line-height:1.5}
 
 /* day strip (mobile). Hidden while empty on every width, not just the wide one: the
    narrow rule below opts it in with the same :not(:empty) guard #boardnav uses, so its
    padding and margin cannot hold a band open in Notes or the calendar. */
-#strip{display:none;gap:6px;overflow-x:auto;padding-bottom:9px;margin-bottom:9px}
-#strip button{flex:none;padding:7px 12px;border-radius:99px;font-size:12.5px;border:1px solid var(--line);color:var(--navy);background:var(--pearl);white-space:nowrap}
+#strip{display:none;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+#strip button{flex:none;padding:8px 12px;border-radius:99px;font-size:13px;border:1px solid var(--line);color:var(--navy);background:var(--pearl);white-space:nowrap}
 #strip button:active{background:var(--navy);border-color:var(--navy);color:var(--on)}
 #strip button.on{background:var(--navy);border-color:rgba(var(--cloud-rgb),.32);color:var(--on)}
 #strip button.istoday{border-color:var(--today)}
@@ -1155,18 +1029,18 @@ select option{background:var(--pearl);color:var(--txt)}
   /* phones: Help, Sync, Export and Import sit at the top of the opened menu,
      so they are not buried under every momentum card. Desktop keeps them at the foot. */
   #rail .railfoot{order:-1;margin-top:0;padding-top:0;padding-bottom:12px;border-bottom:1px solid var(--line)}
-  #rail .railfoot button{min-height:42px;font-size:12.5px}
-  #railtoggle{display:inline-flex;margin-left:auto;font-size:12px;color:var(--mut);border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+  #rail .railfoot button{min-height:42px;font-size:13px}
+  #railtoggle{display:inline-flex;margin-left:auto;font-size:12px;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:8px}
   #main{overflow:visible;padding:12px 14px 40px;max-width:100vw}
   #board,#cal,#quickadd,#boardnav,#strip,#tray{max-width:100%}
-  #quickadd{gap:7px}
-  #qi{flex:1 1 100%;min-width:0;min-height:46px}
+  #qi{min-height:46px;font-size:16px;padding-right:12px}
+  .qkey{display:none}
+  .qhit{min-height:44px}
   #qd{flex:1;min-width:0;max-width:none}
-  #qb{flex:none;padding:11px 22px}
+  #qb{flex:none;padding:12px 24px}
   #boardnav{gap:6px}
-  #boardnav .jl{margin-left:0}
   .calgrid,.caldow{gap:4px}
-  .cell{min-height:58px;padding:4px 5px}
+  .cell{min-height:58px;padding:4px 6px}
   #board{overflow-x:visible;flex-direction:column;padding-bottom:0}
   .col{width:100%;max-height:none}
   .colbody{overflow-y:visible;max-height:none}
@@ -1236,11 +1110,11 @@ select option{background:var(--pearl);color:var(--txt)}
   #qb{min-height:48px}
   .fadd button{min-height:40px}
   .mrow button{min-height:44px}
-  .abtn{min-height:34px;padding:6px 11px}
+  .abtn{min-height:34px;padding:6px 12px}
   /* tab header controls get a real tap target, without touching the subtask minis */
   .backlog .colhead .mini{min-width:34px;min-height:34px;font-size:13px}
   /* the action bar wraps rather than overflowing, so nothing in it may outgrow the card */
-  .acts{gap:5px}
+  .acts{gap:6px}
   .acts input[type=date],.acts select{max-width:100%}
   .tbtn{min-height:36px}
   /* carry tray: the task reads on its own line so the triage buttons stay tappable */
@@ -1256,11 +1130,11 @@ select option{background:var(--pearl);color:var(--txt)}
   .binrow .nbtn{flex:1;min-height:40px}
   .box{width:20px;height:20px;border-radius:7px}
   .sbox{width:17px;height:17px}
-  .task{padding:10px 11px}
+  .task{padding:8px 12px}
   .col{box-shadow:0 2px 6px rgba(var(--shd-rgb),.1),0 12px 26px rgba(var(--shd-rgb),.12)}
-  .zadd{border:1px dashed rgba(var(--ink-rgb),.3);border-radius:9px;text-align:center;padding:9px 8px;color:var(--mut)}
+  .zadd{border:1px dashed rgba(var(--ink-rgb),.3);border-radius:9px;text-align:center;padding:8px 8px;color:var(--mut)}
   /* 16px keeps the browser from zooming the page when the field takes focus */
-  .zaddrow input{font-size:16px;padding:9px 10px;min-height:44px}
+  .zaddrow input{font-size:16px;padding:8px 12px;min-height:44px}
   .zaddrow .abtn{min-height:44px}
   /* the day strip used to opt out of scrollbars entirely. It no longer does: one
      mechanism, no exceptions, so the strip fades its bar in and out like everything
@@ -1269,7 +1143,7 @@ select option{background:var(--pearl);color:var(--txt)}
   #strip{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:0}
   #strip button{scroll-snap-align:start}
   #main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-  .colhead{padding:12px 13px 10px}
+  .colhead{padding:12px 12px 8px}
   .badge{box-shadow:0 2px 6px rgba(var(--shd-rgb),.18)}
 }
 
@@ -1300,6 +1174,11 @@ select option{background:var(--pearl);color:var(--txt)}
   /* the rail habit cells sit directly under their name-and-tools line, so they must
      not reach up into it; the room below belongs to the next habit's own controls */
   .hrcells .box::before{inset:-8px -12px -16px}
+  /* 2026-12-28: the folder arrow, a folder's name, the sticky's header and Add */
+  .fldtog.mini{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .fldtog.mini::before{content:none}
+  .fldhead .fldname{line-height:44px;min-width:44px}
+  .stickycap,#qb,.qhit{min-height:44px}
   /* collapsible panel headers: a thin row of text, so grow a downward-biased overlay;
      the row below is either card padding (collapsed) or a row whose own controls are
      positioned and therefore win their centres */
@@ -1341,6 +1220,52 @@ select option{background:var(--pearl);color:var(--txt)}
   .hgrid{row-gap:6px}
 }
 
+/* ---- the last word on small controls: with a mouse, nothing pressable is under 24px.
+   Coarse pointers have their own, larger, block above and are untouched. ---- */
+.noterow{justify-content:center}
+.fldname{cursor:pointer;line-height:24px}
+.zadd{font-size:16px;line-height:1.2;color:var(--mut)}
+.badge{line-height:1.3;padding:1px 8px}
+.backlog .colhead .d1{align-items:center}
+.cell.today{box-shadow:inset 0 0 0 1px var(--today)}
+.fldtog{padding:0}
+#notes.notools .ntools{display:none}
+#notes.notools .notemeta{border-bottom:1px solid var(--line);margin-bottom:12px}
+.backlog .colhead .dow{flex:1;min-width:0;overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine){ .renamebtn{display:none} }
+@media (pointer:fine){
+  .mini{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+  .box,.sbox{position:relative}
+  .box{width:18px;height:18px}
+  .hbox,.hrcells .hbox{width:20px;height:20px}
+  .sbox{width:16px;height:16px}
+  .box::before,.sbox::before{content:'';position:absolute;inset:-6px}
+  .kh[data-action],.trayhead,.hhead,.fdone{min-height:24px}
+  .trayhead[data-action]{min-height:28px}
+  .hname,.mtabs button{min-height:24px;display:flex;align-items:center}
+  .ttl,.st{padding:4px 0;margin:-4px 0}
+  .sub{min-height:24px}
+  .nbtn{min-height:32px}
+  .tbtn,.abtn,.acts select,.nact,.ntb,#notePage,.zadd,.toast button{min-height:28px}
+}
+@media (max-width:900px){
+  #boardnav .jl.jump{display:none}      /* the date names itself, and the row has no room */
+  #boardnav .jl.jump+input{border-radius:9px}
+  #noteMeta{flex:1 1 100%}
+  .notemeta{gap:4px 8px}
+}
+@media (max-width:520px){
+  /* four places, one row, none of them off the edge */
+  #rail .navgrp{overflow:visible;gap:4px}
+  #rail .navgrp .navbtn{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;font-size:12px}
+}
+@media (min-width:901px) and (max-width:1199px){
+  /* the shortest Notes pane there is: 768 of height with the sticky a row above it */
+  #sticky[data-pos="top"]{padding:0 12px 4px;gap:0}
+  .notepage{padding:12px 30px 12px}
+  .ntools{margin-bottom:8px}
+  .noteed{padding-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -1361,7 +1286,7 @@ select option{background:var(--pearl);color:var(--txt)}
     <div class="navgrp">
       <button class="navbtn" data-action="view" data-v="board"><span class="em"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="11" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="11" rx="1"/></svg></span>Board</button>
       <button class="navbtn" data-action="view" data-v="calendar"><span class="em"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.4h12"/><path d="M5.2 1.6v2.6M10.8 1.6v2.6"/></svg></span>Calendar</button>
-      <button class="navbtn" data-action="floattoggle"><span class="em"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.4" stroke-dasharray="2.4 2.4"/></svg></span><span id="ftlabel">Free Floating</span></button>
+      <button class="navbtn" data-action="floatview"><span class="em"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.4" stroke-dasharray="2.4 2.4"/></svg></span>Free Floating</button>
       <button class="navbtn" data-action="view" data-v="notes"><span class="em"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.5L13 5v8.5H3z"/><path d="M10.5 2.5V5H13"/><path d="M5.4 8h5.2M5.4 10.6h3.6"/></svg></span>Notes</button>
     </div>
 
@@ -1385,10 +1310,23 @@ select option{background:var(--pearl);color:var(--txt)}
   </aside>
 
   <main id="main">
-    <div id="quickadd">
-      <textarea id="qi" rows="1" placeholder="Type a thought, or paste a whole list…" autocomplete="off"></textarea>
-      <select id="qd"></select>
-      <button id="qb" data-action="quickadd">Add</button>
+    <!-- SEARCH TOOK THE TOP BAR'S PLACE. One field finds tasks and notes; capture lives in
+         its panel, which only opens once something is typed, so #qd and #qb kept their
+         ids and their handlers and pasting a whole list still works. -->
+    <div id="quickadd" role="search">
+      <div class="qbox">
+        <svg class="qicon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.2 3.2"/></svg>
+        <textarea id="qi" rows="1" placeholder="Search, or type something new" aria-label="Search, or type something new" aria-controls="qpanel" aria-expanded="false" autocomplete="off"></textarea>
+        <span class="qkey" aria-hidden="true">Ctrl K</span>
+      </div>
+      <div id="qpanel" hidden>
+        <div id="qres"></div>
+        <div class="qnew">
+          <span id="qnewlbl">New task in</span>
+          <select id="qd" aria-label="Where the new task goes"></select>
+          <button id="qb" data-action="quickadd">Add</button>
+        </div>
+      </div>
     </div>
     <div id="tray"></div>
     <div id="boardnav"></div>
@@ -1402,8 +1340,8 @@ select option{background:var(--pearl);color:var(--txt)}
          so its caret and its native undo survive every foreign render (see the
          sticky CSS block). renderSticky only shows, places and, while the pad is
          not focused, refreshes it. -->
-    <div id="sticky" style="display:none" data-pos="corner">
-      <div class="stickycap">Sticky note</div>
+    <div id="sticky" style="display:none" data-pos="dock">
+      <button class="stickycap" data-action="sticky-toggle" aria-expanded="true" aria-controls="stickyPad"><svg class="chev open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>Sticky note</button>
       <textarea id="stickyPad" aria-label="Sticky note" placeholder="Anything to keep at hand. It follows you to every device."></textarea>
     </div>
   </main>
@@ -2444,14 +2382,33 @@ function railApply(open){
   if(open) r.removeAttribute('data-rail'); else r.setAttribute('data-rail','off');
 }
 function railSet(open){ lsSet(RAIL_LS,open?'on':'off'); railApply(open); }
+/* WHAT THIS SCREEN KEEPS OPEN: the sticky note, the note tools and which note folders
+   are folded. The rail's contract exactly: its own localStorage key, never a field on
+   `state`, so it cannot reach stateSig, trigger a push, ride an export or arrive from
+   another device. Unreadable or missing reads as {}, which is every default. */
+const CHROME_LS='agora_dayplanner_chrome';
+function chromeGet(){ try{ const o=JSON.parse(lsGet(CHROME_LS)||'{}'); return o&&typeof o==='object'?o:{} }catch(e){ return {} } }
+function chromeSet(k,v){ const o=chromeGet(); o[k]=v; lsSet(CHROME_LS,JSON.stringify(o)) }
+/* with no choice made yet the sticky is open only when it holds something */
+function stickyOpen(){
+  const c=chromeGet().sticky;
+  if(c==='on'||c==='off') return c==='on';
+  return !!(state.sticky&&state.sticky.text)||document.activeElement===$('#stickyPad');
+}
+const noteToolsOn=()=>chromeGet().tools!=='off';
+const folderShut=fid=>arr(chromeGet().shut).includes(fid);
+function folderShutSet(fid,shut){
+  const live=arr(chromeGet().shut).filter(x=>x!==fid&&arr(state.folders).some(f=>f.id===x));
+  chromeSet('shut',shut?live.concat(fid):live);
+}
 function themeBody(){
   const cur=themeGet();
   const opt=t=>'<button class="nbtn'+(cur===t?' solid':'')+'" style="flex:1" data-action="theme-set" data-t="'+t+
     '" aria-pressed="'+(cur===t?'true':'false')+'">'+THEMES[t].label+'</button>';
   return '<h3>Theme</h3>'+
-    '<p>How this device paints the planner. Two themes, same app: layout, spacing and every feature are identical, only colour and type change.</p>'+
+    '<p>How this device paints the planner. Two themes, same app: layout, spacing and every feature are identical, only colour changes.</p>'+
     '<div class="syncrow">'+opt('sky')+opt('mono')+'</div>'+
-    '<p class="synchint">Cloud blue is the original palette. Monochrome is near-black and near-white greys with one red accent and dot-matrix numerals.</p>'+
+    '<p class="synchint">Cloud blue is the original palette. Monochrome is near-black and near-white greys with one red accent.</p>'+
     '<p class="synchint">The choice stays on this device. It is a screen preference, not planner content, so it never syncs and never rides an export.</p>'+
     '<div class="mrow"><button class="pri" data-action="mclose" data-close="1">Done</button></div>';
 }
@@ -2965,6 +2922,66 @@ function renderQuick(){
   if(cur&&[...d.options].some(o=>o.value===cur)) d.value=cur;
 }
 
+/* ================= search =================
+   Reads, never writes: titles, steps, note titles and note text, by plain substring.
+   Open items come before finished ones, and nearer days before farther ones. */
+const FIND_MAX=7;
+function findHits(raw){
+  const q=String(raw||'').trim().toLowerCase();
+  if(!q||/\n/.test(q)) return [];
+  const has=s=>String(s||'').toLowerCase().indexOf(q)>-1, out=[];
+  const task=(t,where,far)=>{
+    const step=has(t.title)?null:arr(t.subtasks).find(s=>has(s.title));
+    if(!has(t.title)&&!step) return;
+    out.push({kind:'task',id:t.id,title:t.title,sub:step?step.title:'',where:where,done:!!t.done,far:far});
+  };
+  state.carry.forEach(t=>task(t,'Carry-over',0));
+  Object.keys(state.days).forEach(d=>{
+    const dd=dayDiff(today(),d), dt=new Date(d+'T12:00:00');
+    const name=dd===0?'Today':dd===1?'Tomorrow':DOW[dt.getDay()]+' '+dt.getDate()+' '+MON[dt.getMonth()].slice(0,3);
+    ZONES.forEach(z=>arr(state.days[d][z]).forEach(t=>task(t,name+' · '+ZL[z],Math.abs(dd))));
+  });
+  state.floats.forEach(f=>f.tasks.forEach(t=>task(t,'Free Floating · '+f.name,8)));
+  arr(state.notes).forEach(n=>{
+    if(has(n.title)||has(noteText(n))) out.push({kind:'note',id:n.id,title:noteLabel(n),sub:'',where:'Note',done:false,far:9});
+  });
+  return out.sort((a,b)=>(a.done-b.done)||(a.far-b.far));
+}
+function renderFind(){
+  const i=$('#qi'), p=$('#qpanel'); if(!i||!p) return;
+  const txt=i.value.trim(), show=!!txt&&!!ui.findOn;
+  p.hidden=!show; i.setAttribute('aria-expanded',show?'true':'false');
+  if(!show){ $('#qres').innerHTML=''; ui.findHits=[]; return }
+  const all=findHits(txt), hits=ui.findHits=all.slice(0,FIND_MAX);
+  ui.findAt=Math.max(-1,Math.min(ui.findAt==null?0:ui.findAt,hits.length-1));
+  $('#qres').innerHTML=hits.map((h,k)=>'<button class="qhit'+(k===ui.findAt?' act':'')+(h.done?' done':'')+
+      '" data-action="find-open" data-kind="'+h.kind+'" data-id="'+h.id+'">'+
+      '<span class="qt">'+esc(h.title||'Untitled')+(h.sub?'<span class="qs">'+esc(h.sub)+'</span>':'')+'</span>'+
+      '<span class="qw">'+esc(h.where)+'</span></button>').join('')+
+    (all.length>hits.length?'<div class="qmore">'+(all.length-hits.length)+' more. Keep typing to narrow it down.</div>':'');
+  const n=txt.split(/\r?\n/).filter(s=>s.trim()).length;
+  $('#qnewlbl').textContent=n>1?n+' new tasks in':'New task in';
+}
+function findOpen(kind,id){
+  const s=state.settings, i=$('#qi'); let sel='';
+  if(kind==='note'){
+    const n=arr(state.notes).find(x=>x.id===id); if(!n) return;
+    s.view='notes'; s.floatMode=false; s.noteSel=id; ui.noteQ='';
+    if(noteFolderOf(n)) folderShutSet(noteFolderOf(n),false);
+    sel='.noterow.on';
+  }else{
+    const f=findTask(id); if(!f) return;
+    if(f.from.kind==='day'){ s.view='board'; s.floatMode=false; showDay(f.from.date) }
+    else if(f.from.kind==='float'){ s.view='board'; s.floatMode=true }
+    else s.trayOpen=true;
+    if(f.from.kind!=='carry'){ ui.sel=id; ui.flash=id }
+    sel='.task[data-id="'+id+'"]';
+  }
+  ui.findOn=false; i.value=''; i.blur();
+  save(); render();
+  const n=$(sel); if(n&&n.scrollIntoView) n.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
 /* ================= render: tray =================
    NOT DRAWN IN NOTES, and that is a presentation decision only. The roll itself is
    untouched: rollover() still runs on its own schedule, carry still fills at the
@@ -3065,10 +3082,12 @@ function showDay(date){
 }
 function renderNav(){
   if(state.settings.view!=='board'){$('#boardnav').innerHTML='';$('#strip').innerHTML='';return}
+  /* the sticky's way back when it is shut. Wide only: under 900px it is a bar in the flow */
+  const sb=wideLayout()&&!stickyOpen()?'<button class="nbtn stickybtn" data-action="sticky-toggle">Sticky note</button>':'';
   if(state.settings.floatMode){
-    $('#boardnav').innerHTML='<button class="nbtn solid" data-action="floattoggle">‹ Back to dates</button>'+
+    $('#boardnav').innerHTML='<button class="nbtn" data-action="floattoggle">‹ Back to dates</button>'+
       '<button class="nbtn" data-action="float-new">+ Tab</button>'+
-      '<span class="jl">Cards here have no date yet. Drag one onto a day to schedule it.</span>';
+      '<span class="jl hint">Cards here have no date yet. Open one to give it a day.</span>'+sb;
     $('#strip').innerHTML=''; return;
   }
   const win=windowDays(), off=offBoard(win), pastOpen=pastOpenCount();
@@ -3082,7 +3101,7 @@ function renderNav(){
     '<button class="nbtn" data-action="nav" data-d="-'+step+'" title="'+(one?'Back a day':'Back a week')+'">‹ Prev</button>'+
     '<button class="nbtn solid" data-action="nav-today">Today</button>'+
     '<button class="nbtn" data-action="nav" data-d="'+step+'" title="'+(one?'Forward a day':'Forward a week')+'">Next ›</button>'+
-    '<span class="jl">Jump to</span><input type="date" id="jumpDate" aria-label="Jump to a date" value="'+win[0]+'">'+
+    '<span class="jl jump">Jump to</span><input type="date" id="jumpDate" aria-label="Jump to a date" value="'+win[0]+'">'+
     /* THE MODE SWITCH, after the navigation cluster because it is not part of it.
        ONE STABLE LABEL, "Today only", with aria-pressed carrying the state and the
        .solid fill this row already owns showing it. The label deliberately does NOT
@@ -3103,7 +3122,7 @@ function renderNav(){
     (pastOpen
       ? '<button class="nbtn" data-action="roll-now" title="Move them into the carry-over tray">'+
         pastOpen+' waiting on past days</button>'
-      : (off.length?'<span class="offnote">'+off.length+' off-board</span>':''));
+      : (off.length?'<span class="offnote">'+off.length+' off-board</span>':''))+sb;
   /* mobile day strip */
   if(!wideLayout()){
     const cur=state.settings.stripDay||today();
@@ -3251,12 +3270,12 @@ function card(t,loc){
     }else{
       ZONES.forEach(z=>h+='<button class="abtn '+z[0]+'" data-action="zone" data-id="'+t.id+'" data-day="'+today()+'" data-zone="'+z+'">'+ZSHORT[z]+'</button>');
     }
-    h+='<input type="date" class="abtn" data-action="pickdate" data-id="'+t.id+'" aria-label="Move to a date" style="padding:3px 6px;font-size:11px;color-scheme:dark">';
+    h+='<input type="date" class="abtn" data-action="pickdate" data-id="'+t.id+'" aria-label="Move to a date" style="padding:2px 6px;font-size:12px;color-scheme:dark">';
     h+='<select data-action="tofloat" data-id="'+t.id+'"><option value="">file to…</option>'+
        state.floats.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('')+'</select>';
     h+='<button class="abtn" data-action="reorder" data-id="'+t.id+'" data-d="-1">↑</button>'+
        '<button class="abtn" data-action="reorder" data-id="'+t.id+'" data-d="1">↓</button>'+
-       '<button class="abtn" data-action="rename" data-id="'+t.id+'">✎</button>'+
+       '<button class="abtn renamebtn" data-action="rename" data-id="'+t.id+'" title="Rename" aria-label="Rename">✎</button>'+
        '<button class="abtn del" data-action="del" data-id="'+t.id+'" '+
          'title="Delete task" aria-label="Delete task">✕</button></div>';
 
@@ -3701,12 +3720,17 @@ function noteRowsHtml(){
     const inside=list.filter(n=>noteFolderOf(n)===f.id), vis=inside.filter(match);
     if(q&&!vis.length) return;      /* searching: a folder with no hits stays out of the way */
     shown+=vis.length;
-    h+='<div class="fldhead">'+FLD_I+'<span class="fldname">'+esc(f.name)+'</span>'+
+    /* a search always shows its hits, folded folder or not */
+    const shut=!q&&folderShut(f.id);
+    h+='<div class="fldhead"><button class="mini fldtog" data-action="folder-toggle" data-fid="'+f.id+
+      '" aria-expanded="'+(shut?'false':'true')+'" aria-label="'+(shut?'Open ':'Close ')+esc(f.name)+'">'+CHEV(!shut)+'</button>'+
+      FLD_I+'<span class="fldname" data-action="folder-toggle" data-fid="'+f.id+'">'+esc(f.name)+'</span>'+
       '<span class="fn">'+inside.length+'</span>'+
       '<button class="mini" data-action="folder-rename" data-fid="'+f.id+
         '" title="Rename folder" aria-label="Rename folder">✎</button>'+
       '<button class="mini" data-action="folder-del" data-fid="'+f.id+
         '" title="Delete folder" aria-label="Delete folder">✕</button></div>';
+    if(shut) return;
     h+=vis.length?vis.map(n=>noteRowHtml(n,true)).join('')
       :'<div class="fldempty">Empty. Move a note in from its row or its page.</div>';
   });
@@ -4043,6 +4067,8 @@ function renderNotes(){
         ?'<button class="nact" data-action="note-movemenu" data-id="'+cur.id+'">Move</button>':'')+
       '<button class="nact'+(cur.pinned?' on':'')+'" data-action="note-pin" data-id="'+cur.id+
       '" aria-pressed="'+(cur.pinned?'true':'false')+'">'+(cur.pinned?'Unpin':'Pin')+'</button>'+
+      '<button class="nact" data-action="note-tools" aria-controls="noteTools" aria-pressed="'+
+      (noteToolsOn()?'true':'false')+'">Tools</button>'+
       '<button class="nact" data-action="note-del" data-id="'+cur.id+'">Delete</button></div>'+
       noteToolsHtml(cur)+
       '<div id="noteBody" contenteditable="true" tabindex="0" role="textbox" aria-multiline="true"'+
@@ -4050,6 +4076,7 @@ function renderNotes(){
       ' data-ph="Write anything. It saves as you type." aria-label="Note text">'+
       noteBodyHtml(cur.body||'')+'</div></div></div>';
   }else h+='<div class="empty">Nothing here yet. Press "+ New note" to start one.</div>';
+  host.classList.toggle('notools',!noteToolsOn());
   host.innerHTML=h+'</div>';
   if(keep){ const n=$('#'+keep);
     if(n){ n.focus({preventScroll:true});
@@ -4126,11 +4153,19 @@ function renderSticky(){
   const v=state.settings.view;
   const show=v==='board'||v==='notes';   /* board covers Free Floating: same view */
   st.style.display=show?'':'none';
-  /* the name is the placement: in Notes the strip is the first block of the content
-     column, so it stands at the top right and the pane follows it. Board and Free
-     Floating keep the bottom right corner. */
-  st.dataset.pos=v==='notes'?'top':'corner';
-  $('#main').classList.toggle('stickycorner',show&&v!=='notes');
+  /* the name is the placement. In Notes the strip is the first block of the content
+     column. On the board it is DOCKED: a grid track of its own beside #board, so it
+     takes room instead of covering cards. Shut, the dock is not drawn at all and the
+     board row's Sticky note button brings it back; everywhere else a shut sticky is
+     its one line header. */
+  const open=stickyOpen(), dock=v==='board'&&wideLayout();
+  st.dataset.pos=v==='notes'?'top':'dock';
+  st.classList.toggle('shut',!open);
+  if(dock&&!open) st.style.display='none';
+  const cap=st.querySelector('.stickycap');
+  cap.setAttribute('aria-expanded',open?'true':'false');
+  cap.firstElementChild.classList.toggle('open',open);
+  $('#main').classList.toggle('stickydock',dock&&open);
   /* the Notes placement names itself on #main too, so the grid that lets the note
      list fill the band beside the strip has something to hang off (1200px and up) */
   $('#main').classList.toggle('stickytop',show&&v==='notes');
@@ -4152,24 +4187,23 @@ function render(){
      line, leaving two items with .on and, worse, two with aria-current="page",
      which says two things are the current page. Section 11.3 recorded that as
      deliberate; it was not defensible once the mark became a surface as well as
-     a bar. While float mode is on the toggle is what describes where you are
-     ("Back to dates"), so Board yields the mark to it. */
+     a bar. While float mode is on the Free Floating item describes where you are, so
+     Board yields the mark to it. Its label never changes: a menu names places. */
   const fon=state.settings.floatMode&&v==='board';
   $$('#rail .navbtn[data-v]').forEach(b=>{
     const on=b.dataset.v===v&&!(fon&&b.dataset.v==='board');
     b.classList.toggle('on',on);
     if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
-  const fb=$('#rail .navbtn[data-action="floattoggle"]');
+  const fb=$('#rail .navbtn[data-action="floatview"]');
   fb.classList.toggle('on',fon);
   if(fon) fb.setAttribute('aria-current','page'); else fb.removeAttribute('aria-current');
-  $('#ftlabel').textContent=state.settings.floatMode?'Back to dates':'Free Floating';
   $('#board').style.display=v==='board'?'flex':'none';
   $('#cal').style.display=v==='calendar'?'block':'none';
   $('#notes').style.display=v==='notes'?'flex':'none';
-  $('#quickadd').style.display=v==='board'?'flex':'none';
+  $('#quickadd').style.display=v==='notes'?'none':'';   /* Notes has its own search */
 
-  renderQuick(); renderTray(); renderNav(); renderFocus(); renderMetrics(); paintBin(); grow();
+  renderQuick(); renderTray(); renderNav(); renderFocus(); renderMetrics(); paintBin(); grow(); renderFind();
   renderHabits(); renderWeekly(); renderSticky();
   if(v==='board') renderBoard(); else if(v==='calendar') renderCal(); else renderNotes();
 
@@ -4253,6 +4287,8 @@ document.addEventListener('click',e=>{
     if(!el) return;
   }
 
+  if(ui.findOn&&!e.target.closest('#quickadd')){ ui.findOn=false; renderFind() }
+
   if(!el) return;
   const a=el.dataset.action, id=el.dataset.id, s=state.settings;
 
@@ -4280,16 +4316,38 @@ document.addEventListener('click',e=>{
       s.boardOffset=0; s.stripDay=null;       /* today in view, at both widths */
       s.calSel=null; s.calOffset=0;           /* no calendar selection carried back */
       s.noteSel=null;                         /* no note open */
+      ui.findOn=false;
       ui.sel=null; ui.noteQ=''; ui.peek={}; ui.northOn=false;   /* no card open, no stale search, panels at rest */
       break;
     }
-    case 'view': s.view=el.dataset.v; if(s.view!=='board') s.floatMode=false; break;
+    /* a menu item goes to the place it names: Board always means the dated board */
+    case 'view': s.view=el.dataset.v; s.floatMode=false; break;
+    case 'floatview': s.view='board'; s.floatMode=true; break;
+    case 'find-open': findOpen(el.dataset.kind,id); return;
+    case 'sticky-toggle':{
+      const open=!stickyOpen(); chromeSet('sticky',open?'on':'off');
+      renderNav(); renderSticky();
+      if(open) $('#stickyPad').focus();
+      return;
+    }
+    /* a class, not a render: the caret in the editor stays where it is */
+    case 'note-tools':{
+      const on=!noteToolsOn(); chromeSet('tools',on?'on':'off');
+      el.setAttribute('aria-pressed',on?'true':'false');
+      $('#notes').classList.toggle('notools',!on); return;
+    }
+    case 'folder-toggle':{
+      if(el.dataset.kind) return;          /* its name is being typed */
+      folderShutSet(el.dataset.fid,!folderShut(el.dataset.fid));
+      const rows=$('#noteRows'); if(rows) rows.innerHTML=noteRowsHtml();
+      return;
+    }
     case 'floattoggle': s.floatMode=!s.floatMode; s.view='board'; break;
     case 'mrange': s.mRange=el.dataset.r; save(); renderMetrics(); return;
 
     case 'quickadd':{
       const i=$('#qi'), n=addFromText(i.value,$('#qd').value);
-      if(!n) return; i.value=''; i.style.height='auto';
+      if(!n) return; i.value=''; i.style.height='auto'; ui.findOn=false;
       toast(n===1?'Added':'Added '+n+' tasks'); break;
     }
     case 'add-open': ui.adding=el.dataset.k; ui.addText=''; break;
@@ -4302,7 +4360,17 @@ document.addEventListener('click',e=>{
       el.classList.add('pop');
       break;
     }
-    case 'sel': ui.sel=ui.sel===id?null:id; break;
+    /* DOUBLE CLICK EDITS. Read off the click's own count rather than a dblclick
+       listener: the first click re-renders the board, so the pair never lands on one
+       node. The card stays open under the caret and its title becomes the field. */
+    case 'sel':{
+      if(e.detail===2){
+        ui.sel=id; save(); render();
+        const b=$('.task[data-id="'+id+'"] [data-action="rename"]'); if(b) b.click();
+        return;
+      }
+      ui.sel=ui.sel===id?null:id; break;
+    }
     case 'zone': move(id,{kind:'day',date:el.dataset.day,zone:el.dataset.zone}); break;
     case 'bump':{
       const f=findTask(id); if(!f||f.from.kind!=='day') return;
@@ -4518,7 +4586,7 @@ document.addEventListener('click',e=>{
       const n=state.notes.find(x=>x.id===el.dataset.id); if(!n) return;
       const fid=el.dataset.fid||'';
       const f=fid?state.folders.find(x=>x.id===fid):null;
-      if(f) n.folder=f.id; else delete n.folder;   /* absent, not '': exports stay clean */
+      if(f){ n.folder=f.id; folderShutSet(f.id,false) } else delete n.folder;   /* absent, not '': exports stay clean */
       $('#modalRoot').innerHTML='';
       toast(f?'Moved to "'+String(f.name).slice(0,28)+'"':'Moved out of folders');
       break;
@@ -4821,8 +4889,30 @@ document.addEventListener('keydown',e=>{
     }
   }
 
+  /* Ctrl+K or Cmd+K goes to the search of the view on screen */
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){
+    const f=state.settings.view==='notes'?$('#noteSearch'):$('#qi');
+    if(f){ e.preventDefault(); f.focus(); f.select() }
+    return;
+  }
+  if(el.id==='qi'&&ui.findOn&&arr(ui.findHits).length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+    e.preventDefault(); ui.findAt+=e.key==='ArrowDown'?1:-1; renderFind(); return;
+  }
+  /* F2 renames the open card, the keyboard's way to what a double click does */
+  if(e.key==='F2'&&ui.sel&&!d.kind){
+    const b=$('.task[data-id="'+ui.sel+'"] [data-action="rename"]');
+    if(b){ e.preventDefault(); b.click(); return }
+  }
+
   if(e.key==='Enter'&&!e.shiftKey){
-    if(el.id==='qi'&&el.value.trim()){ e.preventDefault(); $('#qb').click(); return }
+    /* Enter opens the marked result. With nothing found, or with Ctrl or Cmd held, or
+       after arrowing up past the first result, it adds what was typed. */
+    if(el.id==='qi'&&el.value.trim()){
+      e.preventDefault();
+      const hit=ui.findOn&&!e.ctrlKey&&!e.metaKey?arr(ui.findHits)[ui.findAt]:null;
+      if(hit) findOpen(hit.kind,hit.id); else $('#qb').click();
+      return;
+    }
     /* commit and reopen, rather than commit and close: see addChain */
     if(d.enter==='add'){ e.preventDefault(); addChain(d.k); return }
     if(d.enter==='sub'){ e.preventDefault();
@@ -4843,6 +4933,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(['rename','subrename','floatrename','folderrename','focusrename','habitrename','weekrename'].includes(d.kind)){ ui.cancelEdit=true; el.blur(); return }
     if($('#modalRoot').innerHTML){ $('#modalRoot').innerHTML=''; return }
+    if(ui.findOn){ ui.findOn=false; const i=$('#qi'); i.value=''; grow(); renderFind(); return }
     if(ui.adding){ closeAdd(false); render(); return }
     /* the keyboard's way out of an active True north, matching the outside press */
     if(ui.northOn){ ui.northOn=false; renderFocus(); return }
@@ -5237,11 +5328,12 @@ function helpModal(){
     '<p><b>True north</b> holds the mindset you set for the week: a statement, a quote, a line to steer by. '+
     'It stays in view while you hold it. When the week moves on, set it aside and it keeps the date, '+
     'so you can look back at what you actually held yourself to.</p>'+
-    '<p><b>Subtasks.</b> Open a task to add steps. ✎ renames, ⤴ pops one out as its own task, '+
+    '<p><b>Editing.</b> Double click a task to change its words, or press the pencil on a phone. Open a task to add steps, press a step to reword it, ⤴ pops one out as its own task, '+
     'and on a laptop you can drag subtasks between cards.</p>'+
     '<p><b>Carry-over.</b> At midnight, unfinished tasks slide into the tray for a morning triage. '+
     'Nothing silently disappears.</p>'+
-    '<p><b>Paste a whole list</b> into the top box and every line becomes its own task.</p>'+
+    '<p><b>Search</b> finds tasks and notes from the box at the top, or press Ctrl K. The same box adds: type something new, '+
+    'choose where it goes, and press Add. Paste a whole list and every line becomes its own task.</p>'+
     '<p><b>Deleting is forgiving.</b> Undo sits in the toast for 5 seconds, and after that '+
     'anything deleted waits in the <b>Bin</b>, next to Help and Sync, for 30 days before it goes for good.</p>'+
     '<p><b>Saving</b> is automatic. Export and Import move your data between devices as a file.</p>'+
@@ -5251,11 +5343,15 @@ function helpModal(){
     '</div></div>';
 }
 
+/* coming back to a half typed search brings its results back */
+document.addEventListener('focusin',e=>{
+  if(e.target.id==='qi'&&e.target.value.trim()&&!ui.findOn){ ui.findOn=true; renderFind() }
+});
 /* ---------- quick-add autogrow ---------- */
 function grow(){ const t=$('#qi'); if(!t) return; t.style.height='auto';
   t.style.height=Math.min(170,Math.max(44,t.scrollHeight))+'px' }
 document.addEventListener('input',e=>{
-  if(e.target.id==='qi') grow();
+  if(e.target.id==='qi'){ grow(); ui.findOn=true; ui.findAt=0; renderFind() }
   if(e.target.classList&&e.target.classList.contains('addin')) ui.addText=e.target.value;
   /* the notes editor: every keystroke lands in state and rides the normal save
      debounce. No render here, so the caret is never disturbed by typing; only the

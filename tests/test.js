@@ -147,7 +147,7 @@ ok(A.findTask(st).task.subtasks.length===0,'⤴ removes it from the parent');
 ok(S().days[T()].must.some(t=>t.title==='step one'),'and it becomes its own task');
 
 console.log('— Free Floating tabs —');
-click('[data-action="floattoggle"]'); await wait(30);
+click('#rail .navbtn[data-action="floatview"]'); await wait(30);
 ok(S().settings.floatMode===true,'float mode on');
 ok(qa('.col.backlog').length===2,'each tab is its own column');
 ok(/Back to dates/.test(q('#boardnav').textContent),'the way out is labelled');
@@ -396,7 +396,7 @@ console.log('— Free Floating tabs: drag to reorder —');
   S().floats.find(f=>f.id===fb).tasks=S().floats.find(f=>f.id===fb).tasks.filter(t=>t.id!=='dragC');
   A.save(); A.render(); await wait(20);
 }
-click('[data-action="floattoggle"]'); await wait(30);
+click('#boardnav [data-action="floattoggle"]'); await wait(30);
 ok(S().settings.floatMode===false,'float mode off');
 
 console.log('— card drag onto a day column stays intact —');
@@ -840,8 +840,8 @@ console.log('— board nav on a phone viewport —');
 
   /* the nav must survive the trip through Free Floating and the calendar */
   tap('[data-action="nav-today"]'); await wait(20);
-  tap('[data-action="floattoggle"]'); await wait(20);
-  tap('[data-action="floattoggle"]'); await wait(20);
+  tap('#rail .navbtn[data-action="floatview"]'); await wait(20);
+  tap('#boardnav [data-action="floattoggle"]'); await wait(20);
   tap('[data-action="nav"][data-d="7"]'); await wait(40);
   ok(col()===plus(7),'Next still works after a detour through Free Floating');
   pw.close();
@@ -1765,7 +1765,7 @@ console.log('— recycle bin —');
   /* a task in a Free Floating tab, restored after its tab is gone */
   S().floats[1].tasks.push({id:'bt2',title:'errand to bin',done:false,subtasks:[]});
   A.save(); A.render(); await wait(25);
-  click('[data-action="floattoggle"]'); await wait(25);
+  click('#rail .navbtn[data-action="floatview"]'); await wait(25);
   await select('bt2');
   click('[data-action="del"][data-id="bt2"]'); await wait(25); A.save();
   ok(bin().bt2.loc.kind==='float'&&bin().bt2.loc.fid==='bf2','a float task remembers its tab');
@@ -1778,7 +1778,7 @@ console.log('— recycle bin —');
   ok(/old tab is gone/.test(q('#toast').textContent),'and why');
   A.restoreBin('bf2'); await wait(25); A.save();
   ok(S().floats.some(f=>f.id==='bf2'),'the tab itself restores');
-  click('[data-action="floattoggle"]'); await wait(25);
+  click('#boardnav [data-action="floattoggle"]'); await wait(25);
 
   /* a subtask, back under its task, then as its own task once the task is gone */
   S().days[T()].must[0].subtasks.push({id:'bs1',title:'binnable step',done:true});
@@ -1829,7 +1829,7 @@ console.log('— recycle bin —');
   /* a tab deleted while holding tasks: restore gathers its tasks back */
   S().floats.push({id:'bf3',name:'Project',tasks:[{id:'bt3',title:'kept work',done:false,subtasks:[]}]});
   A.save(); A.render(); await wait(25);
-  click('[data-action="floattoggle"]'); await wait(25);
+  click('#rail .navbtn[data-action="floatview"]'); await wait(25);
   click('[data-action="float-del"][data-fid="bf3"]'); await wait(25);
   ok(!!q('.mback .modal'),'a tab holding tasks still asks first');
   click('[data-action="float-del-move"][data-fid="bf3"]'); await wait(25); A.save();
@@ -1852,7 +1852,7 @@ console.log('— recycle bin —');
   A.restoreBin('bf3'); await wait(25); A.save();
   ok(S().days[T()].should.some(t=>t.id==='bt3'),'a task scheduled since stays on its day');
   ok(!S().floats.find(f=>f.id==='bf3').tasks.length,'rather than being yanked back off it');
-  click('[data-action="floattoggle"]'); await wait(25);
+  click('#boardnav [data-action="floattoggle"]'); await wait(25);
 
   /* permanent delete: the entry goes, the deletion record stays */
   S().days[T()].must.push({id:'bperm',title:'never coming back',done:false,subtasks:[]});
@@ -3921,7 +3921,7 @@ console.log('— themes: one variable set, no hardcoded colour, red confined —
     'mono re-declares '+monoVars.length+' variables and invents none of its own ('+orphan.join(',')+')');
   const CORE=['bg','canvas','panel','panel2','card','cloud','pearl','tasktile','line','line2',
     'txt','mut','mut2','navy','denim','ocean','teal','must','should','extra','done','today',
-    'on','onpri','grad','gradf','shadow','scrim','railbg','bgfx','traybg','sheen','fdx','fbx',
+    'on','onpri','grad','gradf','shadow','scrim','railbg','bgfx','traybg','sheen',
     'ink-rgb','shd-rgb','denim-rgb','teal-rgb','today-rgb','pearl-rgb'];
   const missing=CORE.filter(v=>!monoVars.includes(v));
   ok(missing.length===0,'the mono block covers every core role ('+missing.join(',')+')');
@@ -3952,11 +3952,14 @@ console.log('— themes: one variable set, no hardcoded colour, red confined —
   ok(/--gradf:linear-gradient\(135deg,#E9E9EC,#E9E9EC\)/.test(monoClean),'the mono decorative fill is flat');
   ok(/--bgfx:none/.test(monoClean)&&/--sheen:none/.test(monoClean)&&/--sheen2:none/.test(monoClean),
     'the background washes and button sheens flatten to none');
-  /* typography: the pixel face leads only the mono label stacks, fallbacks intact */
-  ok(/--fdx:'Silkscreen','Space Grotesk'/.test(monoClean)&&/--fbx:'Silkscreen','Inter'/.test(monoClean),
-    'mono label faces lead with Silkscreen and keep the sans chain behind it');
-  ok(!/Silkscreen/.test(rootBlock),'cloud blue keeps its faces untouched');
-  ok(/family=Silkscreen/.test(html),'Silkscreen loads through the same fonts link the app already uses');
+  /* typography, 2026-12-28: every label reads in the face of the Headspace title, in
+     both themes, so the label stacks are declared once, at the root, and a theme
+     changes colour alone. The pixel face is gone, download included. */
+  ok(/--fdx:'Space Grotesk'/.test(rootBlock)&&/--fbx:'Space Grotesk'/.test(rootBlock),
+    'labels and numerals lead with the title face');
+  ok(!/--f[db]x?:/.test(monoClean),'and mono declares no face of its own');
+  ok(!/Silkscreen/.test(html),'Silkscreen is gone, its download with it');
+  ok(!/text-transform:uppercase/.test(css),'labels are sentence case, like the title');
   ok(/font-family:var\(--fdx\)/.test(body)&&/font-family:var\(--fbx\)/.test(body),
     'numerals and short labels read the themed faces');
   ok(!/#noteBody\{[^}]*var\(--fbx\)/.test(css)&&!/\.ttl\{[^}]*var\(--fbx\)/.test(css)&&!/\.modal p\{[^}]*var\(--fbx\)/.test(css),
@@ -4593,8 +4596,12 @@ console.log('— sticky note: one shared scratch block —');
 {
   S().settings.view='board'; S().settings.floatMode=false;
   A.save(); A.render(); await wait(25);
-  ok(!!q('#sticky')&&q('#sticky').style.display!=='none','the sticky panel shows on the board');
-  ok(q('#sticky').dataset.pos==='corner','in its corner placement');
+  ok(q('#sticky').style.display==='none'&&!!q('#boardnav .stickybtn'),
+    'an empty sticky takes no room on the board: a button offers it');
+  click('#boardnav .stickybtn'); await wait(10);
+  ok(!!q('#sticky')&&q('#sticky').style.display!=='none','and pressing it shows the panel');
+  ok(!q('#boardnav .stickybtn'),'with the button gone, since the panel has its own header to shut it');
+  ok(q('#sticky').dataset.pos==='dock'&&q('#main').classList.contains('stickydock'),'docked beside it');
   ok(q('#stickyPad').tagName==='TEXTAREA','one plain text block: no formatting, no list');
   ok((q('#stickyPad').getAttribute('aria-label')||'').length>0,'and it is named');
   ok(q('#stickyPad').getAttribute('spellcheck')===null,'spellcheck stays on, like the notes editor');
@@ -4638,21 +4645,19 @@ console.log('— sticky note: one shared scratch block —');
        block in the sheet (the board's one column mode opens another), so take the one
        that actually carries the sticky rules rather than whichever comes first */
     const wide=([...css.matchAll(/@media \(min-width:901px\)\{([\s\S]*?)\n\}/g)]
-      .map(m=>m[1]).find(b=>/#main\.stickycorner/.test(b)))||'';
+      .map(m=>m[1]).find(b=>/#main\.stickydock/.test(b)))||'';
     /* there are five max-width:900px blocks in the sheet; take the one that
        actually carries the pad, not whichever comes first */
     const narrowB=([...css.matchAll(/@media \(max-width:900px\)\{([\s\S]*?)\n\}/g)]
       .map(m=>m[1]).find(b=>/#stickyPad/.test(b)))||'';
-    /* the corner's WIDTH doubles only above 1200px, and that wall has not moved:
-       at 1024 a day column's add control has its centre at x=738 and a 264px
-       corner already reaches it, which the viewport pass caught as real misses.
-       The HEIGHT is a separate question with a different answer, resolved below. */
-    const big=(css.match(/@media \(min-width:1200px\)\{([\s\S]*?)\n\}/)||[])[1]||'';
-    ok(/#sticky\{[^}]*width:232px/.test(css),
-      'the corner keeps 232px as its base, which is what 901 to 1199px gets');
-    ok(/#sticky\{width:464px\}/.test(big),'and doubles to 464px only where the board has the room');
-    ok(/#main\.stickycorner #board\{padding-right:496px\}/.test(big),
-      'with the reservation moving to match, or the last column slides back under it');
+    /* THE DOCK. The corner floated over the board on two padding reservations and
+       covered whatever stood there at rest. A grid track cannot overlay: what is
+       pinned is that the panel never leaves the flow and the board has its own track. */
+    ok(!/#sticky[^{]*\{[^}]*position:(absolute|fixed)/.test(css),'the sticky never leaves the flow, so it can cover nothing');
+    ok(!/stickycorner/.test(html),'and the corner went with its reservations');
+    ok(/#main\.stickydock\{display:grid;grid-template-columns:minmax\(0,1fr\) 232px/.test(wide)&&
+       /#main\.stickydock>#board\{grid-column:1;/.test(wide)&&/#main\.stickydock>#sticky\{grid-column:2;/.test(wide),
+      'the board and the sticky hold a track each');
     /* ---------- HEIGHT, RESOLVED RATHER THAN GREPPED ----------
        The pass before this one pinned the corner's height by searching the sheet for
        a rule and by counting the pad rules in a band. That is blind to the two things
@@ -4677,28 +4682,16 @@ console.log('— sticky note: one shared scratch block —');
     const padAt=(pos,vw,vh)=>{
       const st=q('#sticky'), was=st.getAttribute('data-pos');
       st.setAttribute('data-pos',pos);
+      const dk=q('#main').classList.contains('stickydock');
+      q('#main').classList.toggle('stickydock',pos==='dock');   /* the class travels with the placement */
       const v=cascade(q('#stickyPad'),'height',vw,vh);
+      q('#main').classList.toggle('stickydock',dk);
       if(was===null) st.removeAttribute('data-pos'); else st.setAttribute('data-pos',was);
       return v;
     };
     ok(/#stickyPad\{[^}]*height:92px/.test(css),
       'the 92px base is still declared, now as the floor the placements override');
-    /* THE CORNER, BAND BY BAND. 92px must appear nowhere in this column: the moment
-       it does, the corner is back on the base and the reservation below is holding
-       room open for a pad that is not there. */
-    ok(padAt('corner',1024,768)==='184px',
-      'the corner resolves to 184px from 901 to 1199, where it is 232px wide and never '+
-      'reaches a day column add control: '+padAt('corner',1024,768));
-    ok(padAt('corner',1280,800)==='130px',
-      'and comes down to 130px at 1200 to 1821 on a short viewport, 23px inside the '+
-      '152-passes-154-fails cliff: '+padAt('corner',1280,800));
-    ok(padAt('corner',1365,800)==='130px',
-      'including at the 1365 that was reported resolving to the 92px base: '+padAt('corner',1365,800));
-    ok(padAt('corner',1440,1050)==='184px'&&padAt('corner',1920,1080)==='184px',
-      'and pays the full 184px once the viewport is 1000px tall, the axis that imposed '+
-      'the cap: '+padAt('corner',1440,1050)+' / '+padAt('corner',1920,1080));
-    ok(padAt('corner',820,1180)==='168px',
-      'under 900px the corner is not a corner at all: the in-flow pad keeps its 168');
+    ok(padAt('dock',820,1180)==='168px','under 900px the pad is in the flow and keeps its 168');
     /* THE BASE IS DOWN TO ONE READER, and it is the Notes strip below 1200. That is
        the guarantee the deleted "the corner never takes the double" meant to make. */
     ok(padAt('top',1024,768)==='92px',
@@ -4711,33 +4704,6 @@ console.log('— sticky note: one shared scratch block —');
       'every band gating this height is a plain width or height query, so the resolver '+
       'judges all of them: '+unjudged.join('; '));
 
-    /* ---------- THE RESERVATION, AS THE INEQUALITY IT CLAIMS TO BE ----------
-       #main.stickycorner .colbody's padding-bottom is the vertical twin of #board's
-       padding-right: it is what gives a column enough scroll to put its tail, the
-       "+ add" row included, clear of the corner. The sheet states the guarantee as
-       reservation >= corner height + its 18px offset, so that is what is checked, at
-       every band, against the RESOLVED pad rather than against the two numbers the
-       comments happen to name. Grow the pad and forget the padding and this fails
-       here rather than as hit-test misses in the browser pass. */
-    const cb=q('.colbody');
-    ok(!!cb,'a day column has a scrolling body to carry the reservation');
-    const resAt=(vw,vh)=>parseFloat(cascade(cb,'padding-bottom',vw,vh))||0;
-    const off=+((css.match(/#sticky\{[^}]*bottom:(\d+)px/)||[])[1])||0;
-    /* the pad is not the whole corner: #sticky's 8+9 of padding, 2 of border, the 3px
-       flex gap and the 15px cap box stand above it. 37, measured once, named here. */
-    const CHROME=17+2+3+15;
-    for(const [vw,vh] of [[1024,768],[1280,800],[1365,800],[1440,1050],[1920,1080]]){
-      const pad=parseFloat(padAt('corner',vw,vh)), need=pad+CHROME+off;
-      ok(resAt(vw,vh)>=need,
-        'the column reserves the corner it actually has at '+vw+'x'+vh+': '+resAt(vw,vh)+
-        ' >= '+pad+' + '+CHROME+' + '+off+' = '+need);
-    }
-    /* the reservation is the thing that keeps the last column clear AND, because
-       it counts inside the board's scroll width, is what stops a non-scrolling
-       board from ever putting a column under the corner. It must track the
-       corner's own width, so it repeats the same expression. */
-    const res=(wide.match(/#main\.stickycorner #board\{padding-right:([^}]*)\}/)||[])[1]||'';
-    ok(/264px/.test(res),'the base reservation is the base corner width plus its 32px offset');
     /* Notes keeps the doubled width it already had; no pass has touched widths since */
     ok(/#sticky\[data-pos="top"\]\{[^}]*width:464px/.test(wide),
       'the Notes strip keeps its 464px width, untouched by the placement move');
@@ -4859,8 +4825,8 @@ console.log('— sticky note: one shared scratch block —');
     const css=html.slice(html.indexOf('<style>'),html.indexOf('</style>'));
     ok(/#boardnav\{[^}]*\}/.test(css)&&!/#boardnav\{[^}]*margin-bottom/.test(css),
       'the board nav carries no margin while it is empty');
-    ok(/#boardnav:not\(:empty\)\{margin-bottom:11px\}/.test(css),
-      'it takes its 11px only when it has drawn something');
+    ok(/#boardnav:not\(:empty\)\{margin-bottom:12px\}/.test(css),
+      'it takes its 12px only when it has drawn something');
     ok(/#strip:not\(:empty\)\{display:flex\}/.test(css),
       'and the day strip stays display:none while empty, so its padding cannot hold a band either');
     ok(/#tray:not\(:empty\)\{margin-bottom:12px\}/.test(css),
@@ -5147,9 +5113,9 @@ console.log('— nav: the active view carries the accent —');
   S().settings.view='notes'; A.render(); await wait(25);
   ok(onBtns().join()==='Notes','Notes takes it on the notes view');
   S().settings.view='board'; S().settings.floatMode=true; A.render(); await wait(25);
-  ok(qa('#rail .navbtn.on').some(b=>/Back to dates/.test(b.textContent)),
+  ok(qa('#rail .navbtn.on').some(b=>/Free Floating/.test(b.textContent)),
     'Free Floating is marked while float mode is on');
-  ok(q('#rail .navbtn[data-action="floattoggle"]').getAttribute('aria-current')==='page',
+  ok(q('#rail .navbtn[data-action="floatview"]').getAttribute('aria-current')==='page',
     'and named current');
   S().settings.floatMode=false; A.save(); A.render(); await wait(20);
 }
@@ -5163,7 +5129,7 @@ console.log('— True north: red statements on a light backdrop, measured —');
   ok(/#fpanel \.frow:not\(\.done\) \.ftxt\{[^}]*font-size:19px/.test(css)&&
      /#fpanel \.frow:not\(\.done\) \.ftxt\{[^}]*font-weight:700/.test(css),
     'statements are 19px at 700: WCAG large text, so the 3:1 bar is the one they must hold');
-  ok(/\.frow\.done \.ftxt\{[^}]*font-size:12\.5px/.test(css),
+  ok(/\.frow\.done \.ftxt\{[^}]*font-size:13px/.test(css),
     'set-aside statements keep their muted small face: only held ones are highlighted');
 
   const rootBlock=(css.match(/:root\{[^}]*\}/)||[''])[0];
@@ -5238,7 +5204,7 @@ console.log('— the rail: five panels on one surface, and the sizes unpaired �
 
   /* THE PAIRING IS UNDONE. The two were briefly both 19px so the rail read at one
      size; they are independent again and only one of them is load-bearing. */
-  ok(navSize===13.5,'the nav labels are back to 13.5px ('+navSize+')');
+  ok(navSize===14,'the nav labels are 14px ('+navSize+')');
   ok(stSize===19&&stWeight===700,'and the statement holds 19px/700 ('+stSize+'px/'+stWeight+')');
   ok(stSize!==navSize,'the two are no longer tied to each other');
   ok(stSize>=18.66&&stWeight>=700,
@@ -5322,7 +5288,7 @@ console.log('— the rail: exactly one nav item is ever the current one —');
   S().settings.view='calendar'; A.render(); await wait(25); only('calendar','Calendar');
   S().settings.view='notes'; A.render(); await wait(25); only('notes','Notes');
   S().settings.view='board'; S().settings.floatMode=true; A.render(); await wait(25);
-  only('float mode','Back to dates');
+  only('float mode','Free Floating');
   ok(!q('#rail .navbtn[data-v="board"]').classList.contains('on'),
     'float mode: Board yields the mark rather than sharing it');
   ok(!q('#rail .navbtn[data-v="board"]').getAttribute('aria-current'),
@@ -5408,6 +5374,84 @@ console.log('— the layout boundary is one pixel, and both sides stand on the s
     ok(w901.on.oneday&&w901.on.cols===1&&!w901.on.step,
       'and takes effect at 901, where one column is a mode rather than the only layout');
   }
+}
+
+console.log('— search, folds and toggles: 2026-12-28 —');
+{
+  const css=html.slice(html.indexOf('<style>'),html.indexOf('</style>'));
+  /* THE TYPE SCALE IS A CLOSED SET. Nineteen sizes had grown one half pixel at a time. */
+  const sizes=[...new Set([...html.matchAll(/font-size:([\d.]+)px/g)].map(m=>+m[1]))].sort((a,b)=>a-b);
+  ok(sizes.join()==='12,13,14,16,19,26','six type sizes and no others ('+sizes.join()+')');
+
+  const dd0=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true});
+  const x=dd0.window, d=x.document, $1=s=>d.querySelector(s), $$1=s=>[...d.querySelectorAll(s)];
+  await wait(120);
+  const st=()=>x.A.state;
+  st().floats=[{id:'fa',name:'Alpha',tasks:[{id:'ta',title:'Order the coffee',done:false,subtasks:[{id:'sa',title:'compare beans',done:false}]},
+    {id:'tb',title:'Coffee with Sam',done:true,subtasks:[]}]}];
+  st().folders=[{id:'fo',name:'Recipes'}];
+  st().notes=[{id:'na',title:'Iced coffee',body:'milk',folder:'fo'},{id:'nb',title:'Loose',body:'beans on toast'}];
+  x.A.save(); x.A.render(); await wait(20);
+  const blob=()=>x.localStorage.getItem('agora_dayplanner_v1');
+  const type1=v=>{const i=$1('#qi'); i.focus(); i.value=v; i.dispatchEvent(new x.Event('input',{bubbles:true}))};
+  const key=(k,o)=>$1('#qi').dispatchEvent(new x.KeyboardEvent('keydown',Object.assign({key:k,bubbles:true,cancelable:true},o)));
+
+  /* search reads and never writes */
+  const before=blob();
+  ok($1('#qpanel').hidden,'the search panel is shut until something is typed');
+  type1('COFFEE');
+  ok($$1('.qhit').length===3,'search finds tasks and notes, whatever the case ('+$$1('.qhit').length+')');
+  ok(/Coffee with Sam/.test($$1('.qhit').pop().textContent)||/Iced/.test($$1('.qhit').pop().textContent),'finished work is never first');
+  ok(!$$1('.qhit')[0].classList.contains('done')&&$$1('.qhit')[0].classList.contains('act'),'an open result is marked for Enter');
+  type1('compare');
+  ok(/Order the coffee/.test($1('.qhit').textContent)&&/compare beans/.test($1('.qhit').textContent),'a step finds its task and says which step');
+  type1('<img src=x>'); ok(!$1('#qpanel img'),'typed markup is never markup');
+  x.A.save(); ok(blob()===before,'and none of it touched the saved planner');
+  type1('one\ntwo\nthree');
+  ok($$1('.qhit').length===0&&/3 new tasks/.test($1('#qnewlbl').textContent),'a pasted list is counted for adding, not searched');
+  key('Escape'); ok($1('#qi').value===''&&$1('#qpanel').hidden,'Escape clears it');
+  type1('beans on'); key('Enter'); await wait(20);
+  ok(st().settings.view==='notes'&&st().settings.noteSel==='nb','Enter opens the marked note');
+  $1('#rail .navbtn[data-v="board"]').click(); await wait(20);
+  type1('coffee'); key('Enter',{ctrlKey:true}); await wait(20);
+  ok(JSON.stringify(st().floats.concat(st().days)).includes('"title":"coffee"'),'Ctrl+Enter adds even when something matches');
+  type1('order the'); key('Enter'); await wait(20);
+  ok(st().settings.floatMode===true&&!!$1('.task.sel[data-id="ta"]'),'and a tab task opens in Free Floating');
+
+  /* the menu names places */
+  ok(/Free Floating/.test($1('#rail [data-action="floatview"]').textContent),'the menu label never changes');
+  $1('#rail [data-action="floatview"]').click(); await wait(20);
+  ok(st().settings.floatMode===true,'pressing it again stays there');
+  $1('#rail .navbtn[data-v="board"]').click(); await wait(20);
+  ok(st().settings.floatMode===false,'and Board goes to the dates');
+  $1('#rail [data-action="floatview"]').click(); await wait(20);
+
+  /* double click edits */
+  $1('.ttl[data-id="ta"]').dispatchEvent(new x.MouseEvent('click',{bubbles:true,detail:2})); await wait(20);
+  const t1=$1('.ttl[data-id="ta"]');
+  ok(t1.dataset.kind==='rename'&&!!$1('.task.sel[data-id="ta"]'),'a double click opens the title for editing');
+  t1.textContent='Order the tea'; t1.dispatchEvent(new x.FocusEvent('blur')); await wait(20);
+  ok(x.A.findTask('ta').task.title==='Order the tea','and leaving it saves the words');
+  ok(/@media \(hover:hover\) and \(pointer:fine\)\{ \.renamebtn\{display:none\}/.test(css),
+    'the pencil goes only where a double click exists');
+
+  /* folds, tools and the sticky are this screen's business */
+  $1('#rail .navbtn[data-v="notes"]').click(); await wait(20); x.A.save();
+  const nb=blob();
+  $1('.fldtog').click();
+  ok($$1('.noteli.inf').length===0&&$1('.fldtog').getAttribute('aria-expanded')==='false','a folder folds');
+  const ns=$1('#noteSearch'); ns.value='iced'; ns.dispatchEvent(new x.Event('input',{bubbles:true}));
+  ok($$1('.noteli.inf').length===1,'a search still shows what is inside it');
+  ns.value=''; ns.dispatchEvent(new x.Event('input',{bubbles:true}));
+  const ed1=$1('#noteBody');
+  $1('[data-action="note-tools"]').click();
+  ok($1('#notes').classList.contains('notools')&&$1('#noteBody')===ed1,'the tools hide without rebuilding the editor');
+  x.A.save();
+  ok(blob()===nb,'and neither wrote a byte to the planner');
+  ok(JSON.parse(x.localStorage.getItem('agora_dayplanner_chrome')).shut.join()==='fo','they live in a key of their own');
+  x.localStorage.setItem('agora_dayplanner_chrome','{broken'); x.A.render();
+  ok($$1('.noteli.inf').length===1,'and an unreadable key reads as every default');
+  x.close();
 }
 
 console.log('— the docs match reality —');
