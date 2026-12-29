@@ -5584,6 +5584,20 @@ console.log('— search, folds and toggles: 2026-12-28 —');
     const sw=fs.readFileSync('./sw.js','utf8'); ok(/addEventListener\('push'/.test(sw)&&/'hs-' \+ \(m\.id/.test(sw)&&/tag:'hs-'\+r\.id/.test(html),'the open app and the server ring under one tag');
   }
 
+  {
+    /* a push subscription faked, so the list the server gets can be read */
+    const sent=[], gone=[]; const sub={endpoint:'https://fcm.googleapis.com/x',toJSON(){return {endpoint:this.endpoint,keys:{}}},unsubscribe:async()=>{gone.push(1)}};
+    const a=await boot({[KEYL]:seedOf(),agora_dayplanner_chrome:{remind:{on:true,lead:0}}},{html:html.replace('const PUSH_ON=false','const PUSH_ON=true'),
+      fetch:async(u,o)=>{ if(/reminder_save/.test(u)) sent.push({b:JSON.parse(o.body),k:o.keepalive}); return {ok:true,status:200,text:async()=>'',json:async()=>null} }});
+    a.win.PushManager=function(){}; a.win.Notification=function(){}; a.win.Notification.permission='granted';
+    Object.defineProperty(a.win.navigator,'serviceWorker',{configurable:true,value:{getRegistration:async()=>({pushManager:{getSubscription:async()=>sub}})}});
+    const tm=plus(1); a.q('#qi').value='Dentist 4pm'; a.q('#qd').value='day:'+tm+':must'; a.click('#qb');
+    Object.defineProperty(a.dc,'hidden',{configurable:true,value:true}); a.dc.dispatchEvent(new a.win.Event('visibilitychange')); await wait(40);
+    const got=sent.map(x=>x.b.p_items.map(i=>i.title).join()).filter(x=>x==='Dentist');
+    ok(got.length===1&&sent[sent.length-1].k===true,'leaving the app straight after typing still sends the reminder, once');
+    ok(sent.length&&JSON.stringify(Object.keys(sent[sent.length-1].b.p_items[0]).sort())==='["body","due","id","title"]','and only the title, the time and an id');
+  }
+
   console.log('— Ctrl+Z everywhere —');
   {
     const hb={list:[{id:'hb',name:'Read',days:[1,2,3,4,5,6],up:1000,dn:1000,pos:1000}],marks:{}};

@@ -2075,7 +2075,7 @@ function syncHeaders(extra){
 async function cloudCall(fn,args){
   if(typeof fetch!=='function') throw new Error('This browser cannot reach the cloud.');
   const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
-    method:'POST',cache:'no-store',
+    method:'POST',cache:'no-store',keepalive:fn==='reminder_save',
     headers:syncHeaders({'Accept':'application/json'}),
     body:JSON.stringify(args)
   });
@@ -2796,7 +2796,7 @@ function undoStep(redo){
    state. Two ways to ring and one tag per task, so a double never shows twice:
    while Headspace is open it rings by itself; closed, a push from the server does it,
    once supabase/03-reminders.sql and functions/remind are in place and PUSH_ON is true. */
-const PUSH_ON=false;
+const PUSH_ON=true;
 const REMIND_LS='agora_dayplanner_reminded';     /* what has already rung here */
 const remindGet=()=>{ const r=chromeGet().remind||{}; return {on:!!r.on,lead:[0,5,10,30,60].includes(+r.lead)?+r.lead:0} };
 function remindSet(v){ chromeSet('remind',v) }
@@ -2848,7 +2848,10 @@ async function pushSub(make){
   return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
 }
 function remindPush(){ if(!PUSH_ON) return; clearTimeout(pushT); pushT=setTimeout(remindSend,1500) }
+/* a task is typed and the phone goes back in a pocket: do not wait for the pause */
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&pushT){ flushSave(); remindSend() } });
 async function remindSend(){
+  clearTimeout(pushT); pushT=null;
   try{
     const on=remindGet().on&&canNotify()&&Notification.permission==='granted', sub=await pushSub(on);
     if(!sub) return false;

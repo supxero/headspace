@@ -956,4 +956,4 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 - **Sync calls.** The app reads and writes through two database functions that take the exact key and reach only that planner. A generated key is far harder to guess than one somebody made up.
 - **Fixed.** Enter in a step field keeps the field; a dragged card lands where the bar shows.
 - **Added.** Weekly repeats and Last week; times read off the end of a typed task; reminders; Ctrl+Z and Ctrl+Y; backups on the device; Ask, switched off.
-- **Known limits.** A closed device's reminder list is the one it last sent, so a task ticked on the laptop can still ring on a phone that has not been opened since. Reminders on an iPhone need the app on the home screen. A push to a real phone has not been tested.
+- **Known limits.** A closed device's reminder list is the one it last sent, so a task ticked on the laptop can still ring on a phone that has not been opened since. Reminders on an iPhone need the app on the home screen. Closed app delivery was measured in desktop Chrome on 2026-12-29: on screen three seconds after the minute. A real phone has not been tested.
