@@ -2850,18 +2850,27 @@ async function pushSub(make){
 function remindPush(){ if(!PUSH_ON) return; clearTimeout(pushT); pushT=setTimeout(remindSend,1500) }
 /* a task is typed and the phone goes back in a pocket: do not wait for the pause */
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&pushT){ flushSave(); remindSend() } });
+/* a first registration takes a browser 5 to 8 seconds, so the panel says when it is done */
+function pushSay(st){ ui.push=st; const n=$('#remindStat'); if(n) n.textContent=pushText() }
+const pushText=()=>ui.push==='ok'?'This device is ready. You can close Headspace.'
+  :ui.push==='fail'?'Closed app reminders are not set up yet. Headspace keeps trying while it is open.'
+  :'Setting up this device. Keep Headspace open for a few seconds.';
 async function remindSend(){
   clearTimeout(pushT); pushT=null;
   try{
     const on=remindGet().on&&canNotify()&&Notification.permission==='granted', sub=await pushSub(on);
-    if(!sub) return false;
+    if(!sub){ if(on){ pushSay('fail'); clearTimeout(pushT); pushT=setTimeout(remindSend,30000) } return false }
     const items=on?remindList().filter(r=>r.due>Date.now()).slice(0,100)
       .map(r=>({id:r.id,due:new Date(r.due).toISOString(),title:r.title.slice(0,140),body:r.body})):[];
     const now=JSON.stringify([sub.endpoint,items]);
     if(now!==pushSent){ await cloudCall('reminder_save',{p_sub:sub.toJSON(),p_items:items}); pushSent=now }
     if(!on) await sub.unsubscribe();
+    pushSay(on?'ok':'');
     return true;
-  }catch(e){ return false }      /* offline: the next change or open sends it */
+  }catch(e){                     /* offline, or the push service said no: try again */
+    if(remindGet().on){ pushSay('fail'); clearTimeout(pushT); pushT=setTimeout(remindSend,30000) }
+    return false;
+  }
 }
 function remindBody(){
   const r=remindGet(), no=!canNotify(), blocked=!no&&Notification.permission==='denied', ios=isIOS()&&no;
@@ -2873,6 +2882,7 @@ function remindBody(){
     (r.on&&!no&&!blocked?'<div class="syncrow"><label for="remindLead">Tell me</label><select id="remindLead" data-action="remind-lead">'+
       [[0,'at the time'],[5,'5 minutes before'],[10,'10 minutes before'],[30,'30 minutes before'],[60,'an hour before']]
         .map(o=>'<option value="'+o[0]+'"'+(o[0]===r.lead?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>':'')+
+    (PUSH_ON&&r.on&&!no&&!blocked?'<p id="remindStat" role="status">'+pushText()+'</p>':'')+
     '<p class="synchint">'+(PUSH_ON
       ?'It works with Headspace closed too. For that, the titles and times of your timed tasks for the next two weeks are kept on the Headspace server until they are sent.'
       :'It works while Headspace is open, also in a background tab.')+' This is set on each device.</p>'+

@@ -5595,6 +5595,9 @@ console.log('— search, folds and toggles: 2026-12-28 —');
     Object.defineProperty(a.dc,'hidden',{configurable:true,value:true}); a.dc.dispatchEvent(new a.win.Event('visibilitychange')); await wait(40);
     const got=sent.map(x=>x.b.p_items.map(i=>i.title).join()).filter(x=>x==='Dentist');
     ok(got.length===1&&sent[sent.length-1].k===true,'leaving the app straight after typing still sends the reminder, once');
+    a.click('[data-action="remind"]'); ok(/is ready/.test(a.q('#remindStat').textContent),'and the panel says this device is ready');
+    a.win.fetch=async()=>{ throw new TypeError('Failed to fetch') }; a.S().days[tm].must[0].title='Dentist, upper floor'; a.A.save(); a.dc.dispatchEvent(new a.win.Event('visibilitychange')); await wait(30);
+    ok(/keeps trying/.test(a.q('#remindStat').textContent),'or that it is not, when the list could not be sent');
     ok(sent.length&&JSON.stringify(Object.keys(sent[sent.length-1].b.p_items[0]).sort())==='["body","due","id","title"]','and only the title, the time and an id');
   }
 
