@@ -648,7 +648,7 @@ ok(!!parsed.settings&&!!parsed.floats,'settings and float tabs persist');
 console.log('— help modal —');
 click('[data-action="help"]'); await wait(20);
 ok(!!q('.mback'),'help opens');
-ok(/Days, not hours/.test(q('.modal').textContent),'help explains the model');
+ok(/Days first, hours if you want them/.test(q('.modal').textContent),'help explains the model');
 click('[data-action="mclose"][data-close="1"]'); await wait(20);
 ok(!q('.mback'),'help closes');
 
@@ -791,8 +791,8 @@ ok(mustNow().join()==='by button','and the task is added');
 console.log('— menu reach on phones —');
 {
   const foot=q('.railfoot'), labels=[...foot.children].map(b=>b.textContent);
-  ok(labels.map(t=>t.replace(/ · \d+$/,'')).join(',')==='Help,Sync,Export,Import,Bin,Theme',
-    'Help, Sync, Export, Import, Bin and Theme all live in the rail foot');
+  ok(labels.map(t=>t.replace(/ · \d+$/,'')).join(',')==='Help,Sync,Export,Import,Bin,Backups,Reminders,Theme',
+    'Help, Sync, Export, Import, Bin, Backups, Reminders and Theme all live in the rail foot');
   ok(foot.parentElement.classList.contains('railhide'),'they sit inside the collapsible menu');
   const css=q('style').textContent;
   ok(/@media \(max-width:900px\)[\s\S]*#rail \.railfoot\{order:-1/.test(css),
@@ -1947,11 +1947,12 @@ console.log('— sync merge: end to end across two windows —');
   const fetchFor=net=>async(url,opts)=>{
     if(net&&net.down) throw new TypeError('Failed to fetch');
     opts=opts||{};
-    if((opts.method||'GET').toUpperCase()==='GET')
+    if(/\/rpc\/planner_get$/.test(url))
       return {ok:true,status:200,text:async()=>'',
         json:async()=>cloud.row?[{data:cloud.row.data,updated_at:cloud.row.updated_at}]:[]};
-    const b=JSON.parse(opts.body)[0];
-    cloud.row={data:JSON.parse(JSON.stringify(b.data)),updated_at:b.updated_at};
+    if(!/\/rpc\/planner_put$/.test(url)) throw new Error('unexpected call '+url);
+    const b=JSON.parse(opts.body);
+    cloud.row={data:JSON.parse(JSON.stringify(b.p_data)),updated_at:b.p_updated_at};
     return {ok:true,status:200,text:async()=>'',json:async()=>[]};
   };
   const disk=w=>{const o={};for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);o[k]=w.localStorage.getItem(k)}return o};
@@ -3184,11 +3185,12 @@ console.log('— Notes: a keystroke is never merged away —');
   const cloud={row:null};
   const net=async(url,opts)=>{
     opts=opts||{};
-    if((opts.method||'GET').toUpperCase()==='GET')
+    if(/\/rpc\/planner_get$/.test(url))
       return {ok:true,status:200,text:async()=>'',
         json:async()=>cloud.row?[{data:cloud.row.data,updated_at:cloud.row.updated_at}]:[]};
-    const b=JSON.parse(opts.body)[0];
-    cloud.row={data:JSON.parse(JSON.stringify(b.data)),updated_at:b.updated_at};
+    if(!/\/rpc\/planner_put$/.test(url)) throw new Error('unexpected call '+url);
+    const b=JSON.parse(opts.body);
+    cloud.row={data:JSON.parse(JSON.stringify(b.p_data)),updated_at:b.p_updated_at};
     return {ok:true,status:200,text:async()=>'',json:async()=>[]};
   };
   const d=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,
@@ -5009,11 +5011,12 @@ console.log('— the tray flag comes down when another device empties the carry 
   const cloud={row:null};
   const net=async(url,opts)=>{
     opts=opts||{};
-    if((opts.method||'GET').toUpperCase()==='GET')
+    if(/\/rpc\/planner_get$/.test(url))
       return {ok:true,status:200,text:async()=>'',
         json:async()=>cloud.row?[{data:cloud.row.data,updated_at:cloud.row.updated_at}]:[]};
-    const b=JSON.parse(opts.body)[0];
-    cloud.row={data:JSON.parse(JSON.stringify(b.data)),updated_at:b.updated_at};
+    if(!/\/rpc\/planner_put$/.test(url)) throw new Error('unexpected call '+url);
+    const b=JSON.parse(opts.body);
+    cloud.row={data:JSON.parse(JSON.stringify(b.p_data)),updated_at:b.p_updated_at};
     return {ok:true,status:200,text:async()=>'',json:async()=>[]};
   };
   const d=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,
@@ -5452,6 +5455,201 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   x.localStorage.setItem('agora_dayplanner_chrome','{broken'); x.A.render();
   ok($$1('.noteli.inf').length===1,'and an unreadable key reads as every default');
   x.close();
+}
+
+/* ================= 2026-12-29: safe sync, steps, dragging, repeats, times, undo, copies ================= */
+{
+  const boot=async(seed,extra)=>{
+    const d=new JSDOM((extra&&extra.html)||html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,
+      beforeParse(win){ if(extra&&extra.fetch) win.fetch=extra.fetch;
+        Object.keys(seed||{}).forEach(k=>win.localStorage.setItem(k,typeof seed[k]==='string'?seed[k]:JSON.stringify(seed[k]))) }});
+    await wait(150);
+    const win=d.window, dc=win.document;
+    return {win,dc,A:win.A,S:()=>win.A.state,q:s=>dc.querySelector(s),qa:s=>[...dc.querySelectorAll(s)],
+      click:s=>{ const e=dc.querySelector(s); if(!e) throw new Error('missing '+s); e.click() },
+      key:(k,o)=>(dc.activeElement||dc.body).dispatchEvent(new win.KeyboardEvent('keydown',Object.assign({key:k,bubbles:true,cancelable:true},o||{}))),
+      toast:()=>dc.querySelector('#toast').textContent};
+  };
+  const KEYL='agora_dayplanner_v1', CP='agora_dayplanner_copies';
+  const task=(id,title,x)=>Object.assign({id,title,done:false,subtasks:[],up:1000,dn:1000,pos:1000},x||{});
+  const MON=(()=>{ const x=new Date(); x.setHours(12,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x })();
+  const monIso=n=>{ const x=new Date(MON); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10) };
+  const seedOf=o=>{ const s=JSON.parse(JSON.stringify(A.fresh())); Object.assign(s,o||{});
+    s.settings.lastRoll=T(); s.settings.lastWeek=monIso(0); Object.assign(s.settings,(o||{}).set||{}); delete s.set; return s };
+
+  console.log('— sync never touches the table —');
+  {
+    const calls=[];
+    const a=await boot({agora_dayplanner_synckey:'hs-secret-key'},{fetch:async(u,o)=>{ calls.push([u,o]); return {ok:true,status:200,text:async()=>'',json:async()=>[]} }});
+    await wait(60);
+    ok(calls.length>=2,'boot reads, finds nothing, and writes');
+    ok(calls.every(c=>/\/rest\/v1\/rpc\/planner_(get|put)$/.test(c[0])&&c[1].method==='POST'),'every call is one of the two key functions');
+    ok(!calls.some(c=>c[0].includes('hs-secret-key')),'the key is never in an address');
+    ok(!/rest\/v1\/'\s*\+\s*SYNC_TABLE|rest\/v1\/planner\?/.test(html),'and nothing in the page addresses the table');
+  }
+
+  console.log('— steps chain, cards land where they are dropped —');
+  {
+    const a=await boot({[KEYL]:seedOf({days:{[T()]:{must:[task('ta','A'),task('tb','B'),task('tc','C')],should:[],extra:[]}}})});
+    a.click('[data-action="sel"][data-id="ta"]'); await wait(20);
+    for(const s of ['one','two']){ const i=a.q('#sadd-ta'); if(s==='one') i.focus(); a.dc.activeElement.value=s; a.key('Enter'); await wait(15) }
+    ok(a.S().days[T()].must[0].subtasks.map(x=>x.title).join()==='one,two','two steps typed with nothing but Enter between them');
+    ok(a.dc.activeElement.id==='sadd-ta','and the field is ready for a third');
+    a.click('[data-action="sel"][data-id="ta"]'); await wait(20);
+    /* jsdom has no layout, so the cards are given one: 40px each, from the top */
+    const lay=()=>a.qa('.task').forEach((n,i)=>{ n.getBoundingClientRect=()=>({top:i*40,bottom:i*40+40,height:40,left:0,right:100,width:100}) });
+    const dt={effectAllowed:'',dropEffect:'',setData(){}};
+    const ev=(n,t,y)=>{ const e=new a.win.Event(t,{bubbles:true,cancelable:true}); e.dataTransfer=dt; e.clientY=y||0; e.clientX=5; n.dispatchEvent(e) };
+    const card=id=>a.q('.task[data-id="'+id+'"]'), order=()=>a.S().days[T()].must.map(t=>t.title).join('');
+    const drag=async(id,on,y)=>{ lay(); ev(card(id),'dragstart'); ev(card(on),'dragover',y);
+      const cue=a.qa('.ins-before,.ins-after').map(n=>n.dataset.id+n.className.replace(/.*(ins-\w+).*/,':$1')).join(); ev(card(on),'drop',y); await wait(15); return cue };
+    ok(await drag('tc','ta',5)==='ta:ins-before','a bar shows above the first card');
+    ok(order()==='CAB','and the card lands there');
+    ok(await drag('tc','ta',75)==='tb:ins-before','moving down inside its own list, the bar names the right gap');
+    ok(order()==='ACB','and lifting the card out does not shift where it lands');
+    await drag('ta','tb',119); ok(order()==='CBA','past the last card is the end');
+    ok(!a.qa('.ins-before,.ins-after').length,'no bar is left behind');
+  }
+
+  console.log('— This week: repeats and last week —');
+  {
+    const wk=(id,title,x)=>Object.assign({id,title,done:false,up:1000,dn:1000,pos:1000},x||{});
+    const a=await boot({[KEYL]:seedOf({week:{list:[wk('w1','Weekly report'),wk('w2','Once')],hist:{[monIso(-7)]:[{id:'h1',title:'Old <b>win</b>',at:5}]}}})});
+    ok(/Last week/.test(a.q('.wlast').textContent)&&/1 done/.test(a.q('.wlast').textContent),'last week is offered, with its count');
+    ok(!a.q('.wdone'),'closed until asked');
+    a.click('.wlast'); ok(a.q('.wdone').textContent==='Old <b>win</b>','then lists what was finished, as text');
+    a.click('[data-action="week-repeat"][data-id="w1"]'); await wait(15);
+    ok(a.q('[data-action="week-repeat"][data-id="w1"]').getAttribute('aria-pressed')==='true','the arrows switch it on');
+    a.click('[data-action="week-tick"][data-id="w1"]'); a.click('[data-action="week-tick"][data-id="w2"]'); a.A.save();
+    ok(!a.A.repeatsDue().length,'ticked this week is this week done');
+    /* the Monday turn, with the ticks made last week */
+    a.S().week.list.forEach(t=>{ t.dn=MON.getTime()-2*864e5 }); a.S().settings.lastWeek=monIso(-7);
+    a.A.rollIfNewDay({quiet:true}); await wait(20);
+    ok(a.S().week.list.length===1&&a.S().week.list[0].title==='Weekly report'&&!a.S().week.list[0].done,'on Monday only the repeating one is back, unticked');
+    ok(a.S().week.list[0].id==='w1~'+monIso(0),'under an id both devices would work out');
+    ok(a.S().week.hist[monIso(-7)].some(x=>x.id==='w1'),'and last week still has the finished one');
+    const n=a.S().week.list.length; a.A.rollIfNewDay({quiet:true}); a.A.rollIfNewDay({quiet:true});
+    ok(a.S().week.list.length===n,'checking again adds nothing');
+    /* two devices, the same Monday */
+    const two=JSON.parse(JSON.stringify(a.S())); const m=a.A.mergeStates(a.S(),two);
+    ok(m.week.list.length===1&&m.repeats.w1.on,'two devices that both made it end with one');
+    const sp=a.q('[data-action="week-rename"]'); sp.click(); const f=a.q('[data-kind="weekrename"]'); f.textContent='Monthly report'; f.dispatchEvent(new a.win.FocusEvent('blur')); await wait(15);
+    ok(a.S().repeats.w1.title==='Monthly report','a new name carries into the coming weeks');
+    a.click('[data-action="week-del"]'); a.A.save(); await wait(15);
+    ok(!a.S().repeats.w1.on&&!a.A.repeatsDue().length,'deleting it stops it');
+    a.click('#toast [data-action="undo"]'); await wait(15); ok(a.S().repeats.w1.on&&a.S().week.list.length===1,'Undo brings back both');
+    const off=JSON.parse(JSON.stringify(a.S())); off.repeats.w1={title:'x',on:false,at:Date.now()+9e5};
+    ok(!a.A.mergeStates(a.S(),off).repeats.w1.on&&a.A.stateSig(a.A.mergeStates(a.S(),off))===a.A.stateSig(a.A.mergeStates(off,a.S())),'the later choice wins, from either side');
+    /* deleted by an older version, which knows nothing of repeats */
+    const o=a.S(); const gone=o.week.list[0].id; o.week.list=[]; o.tomb[gone]=Date.now();
+    ok(!a.A.repeatsDue().length,'one deleted this week by an older app does not pop back up');
+  }
+
+  console.log('— the time of a task —');
+  {
+    const a=await boot({[KEYL]:seedOf()}), R=x=>{ const r=a.A.timeRead(x); return r.title+'|'+r.t };
+    [['Call Ernest 3pm','Call Ernest|15:00'],['Standup at 9:30','Standup|09:30'],['Lunch @ 12 pm','Lunch|12:00'],['Late 12am','Late|00:00'],['Gym 6.15 a.m.','Gym|06:15'],
+     ['Buy 3 eggs','Buy 3 eggs|'],['3pm','3pm|'],['Call at 3pm about pay','Call at 3pm about pay|'],['Room 14','Room 14|'],['Odds 25:00','Odds 25:00|'],['Pay 13pm','Pay 13pm|']]
+      .forEach(([i,o])=>ok(R(i)===o,'"'+i+'" reads as '+o+' (got '+R(i)+')'));
+    const add=async(t,to)=>{ a.q('#qi').value=t; a.q('#qd').value=to||'day:'+T()+':must'; a.click('#qb'); await wait(12) };
+    await add('Late one 4pm'); await add('No time'); await add('Early one 9am');
+    ok(a.S().days[T()].must.map(t=>t.title).join()==='Early one,Late one,No time','a timed task goes in above the later one');
+    ok(a.qa('.tchip').length===2,'and the time shows on the card');
+    await add('Someday 5pm','float:'+a.S().floats[0].id);
+    ok(a.S().floats[0].tasks[0].title==='Someday 5pm','with no date the words are left alone');
+    const id=a.S().days[T()].must[0].id; a.click('[data-action="sel"][data-id="'+id+'"]'); await wait(12);
+    const i=a.q('[data-action="picktime"]'); ok(i&&i.value==='09:00','an open card offers its time');
+    i.value='10:15'; i.dispatchEvent(new a.win.Event('change',{bubbles:true}));
+    ok(a.q('[data-action="picktime"]')===i&&a.S().times[id].t==='10:15','changing it keeps the field in hand');
+    i.value=''; i.dispatchEvent(new a.win.Event('change',{bubbles:true})); ok(!a.q('.task[data-id="'+id+'"] .tchip'),'clearing it takes the time off');
+    const x=JSON.parse(JSON.stringify(a.S())), y=JSON.parse(JSON.stringify(a.S())); y.times[id]={t:'11:00',at:Date.now()+5e5}; y.days[T()].must[0].title='renamed'; y.days[T()].must[0].up=Date.now()+5e5; 
+    ok(a.A.mergeStates(x,y).times[id].t==='11:00'&&a.A.stateSig(a.A.mergeStates(x,y))===a.A.stateSig(a.A.mergeStates(y,x)),'a time set on another device arrives');
+    ok(a.A.stateSig(x)!==a.A.stateSig(y),'and a changed time is enough to sync');
+  }
+
+  console.log('— reminders —');
+  {
+    const at=m=>{ const d=new Date(Date.now()+m*6e4); return [new Date(d).toLocaleDateString('en-CA'),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')] };
+    const days={}, times={}; [['now',-1],['old',-40],['soon',8],['done',-1]].forEach(([id,m])=>{ const [d,t]=at(m); (days[d]=days[d]||{must:[],should:[],extra:[]}).must.push(task(id,id,{done:id==='done'})); times[id]={t:t,at:9} });
+    const a=await boot({[KEYL]:seedOf({days,times}),agora_dayplanner_chrome:{remind:{on:false}}});
+    const same=new Set([at(-1)[0],at(-40)[0],at(8)[0],T()]).size===1;   /* the few minutes round midnight prove nothing */
+    if(same){
+      ok(a.A.remindDue(Date.now()).map(r=>r.id).join()==='now','only what just fell due, never a finished or an old one');
+      ok(!a.A.remindDue(Date.now()).length,'and only once');
+      a.win.localStorage.setItem('agora_dayplanner_chrome',JSON.stringify({remind:{on:true,lead:10}}));
+      ok(a.A.remindDue(Date.now()).map(r=>r.id).join()==='soon','ten minutes early when asked');
+    }else for(let i=0;i<3;i++) ok(true,'skipped at midnight');
+    a.click('[data-action="remind"]'); ok(/cannot show notifications|Turn on/.test(a.q('#remindModal').textContent),'the panel opens and says where things stand');
+    ok(/const PUSH_ON=false/.test(html)===/while Headspace is open/.test(a.q('#remindModal').textContent),'and promises the closed app only when the server is in place');
+    const sw=fs.readFileSync('./sw.js','utf8'); ok(/addEventListener\('push'/.test(sw)&&/'hs-' \+ \(m\.id/.test(sw)&&/tag:'hs-'\+r\.id/.test(html),'the open app and the server ring under one tag');
+  }
+
+  console.log('— Ctrl+Z everywhere —');
+  {
+    const hb={list:[{id:'hb',name:'Read',days:[1,2,3,4,5,6],up:1000,dn:1000,pos:1000}],marks:{}};
+    const a=await boot({[KEYL]:seedOf({days:{[T()]:{must:[task('ta','A'),task('tb','B')],should:[],extra:[]}},habits:hb,notes:[{id:'n1',title:'Note',body:'words',up:1000,dn:1000,pos:1000}]})});
+    const z=async(o)=>{ a.key(o&&o.y?'y':'z',{ctrlKey:true}); await wait(12) }, must=()=>a.S().days[T()].must;
+    a.click('[data-action="tick"][data-id="ta"]'); a.A.save(); a.click('[data-action="sel"][data-id="tb"]'); a.click('[data-action="del"][data-id="tb"]'); a.A.save();
+    ok(must().length===1&&!!a.S().bin.tb,'one ticked, one deleted');
+    await z(); ok(must().map(t=>t.id).join()==='ta,tb'&&must()[0].done&&!a.S().bin.tb&&a.S().tomb.tb==null,'the first press brings back the deleted one and leaves the tick');
+    await z(); ok(!must()[0].done,'the second takes back the tick'); await z(); ok(/Nothing to undo/.test(a.toast()),'then there is nothing left');
+    await z({y:1}); await z({y:1}); ok(must()[0].done&&must().length===1,'Ctrl+Y puts both back');
+    await z(); ok(must()[1].up>1e12,'what came back is stamped now, so the cloud cannot take it away again');
+    a.click('[data-action="tick"][data-id="tb"]'); a.A.save(); a.click('[data-action="tick"][data-id="tb"]'); a.A.save(); await z();
+    ok(!must()[0].done,'a tick and its untick cancel out, so Ctrl+Z reaches the edit before');
+    /* words are never undone from outside the note */
+    a.S().notes[0].body='many more words'; a.A.save(); a.S().notes.unshift({id:'n2',title:'New',body:'typed since',up:1,dn:1,pos:1}); a.A.save();
+    a.click('[data-action="tick"][data-id="tb"]'); a.A.save(); await z(); await z(); await z();
+    ok(a.S().notes.length===2&&a.S().notes.find(n=>n.id==='n1').body==='many more words','no note is lost and no words go back');
+    const c=a.S().habits, d=(new Date().getDay()+6)%7, mk=monIso(0); c.marks[mk]={hb:{1:Date.now()}}; a.A.save(); const other=JSON.parse(JSON.stringify(a.S()));
+    await z(); ok(a.S().habits.marks[mk].hb[1]<0&&a.A.mergeStates(a.S(),other).habits.marks[mk].hb[1]<0,'an undone habit tick stays undone after a sync');
+    a.q('#qi').focus(); a.q('#qi').value='half typed'; const e=new a.win.KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}); a.q('#qi').dispatchEvent(e);
+    ok(!e.defaultPrevented,'a field with words in it keeps its own undo'); a.q('#qi').value=''; a.q('#qi').blur();
+    /* another device's work is never stepped over */
+    a.click('[data-action="tick"][data-id="tb"]'); a.A.save(); const far=JSON.parse(JSON.stringify(a.S())); far.days[T()].should.push(task('tz','from the phone',{up:Date.now(),dn:Date.now(),pos:Date.now()}));
+    a.win.dispatchEvent(new a.win.StorageEvent('storage',{key:KEYL,newValue:JSON.stringify(far)})); await wait(15); await z();
+    ok(a.S().days[T()].should.some(t=>t.id==='tz'),'after news from another device, Ctrl+Z does not remove it');
+  }
+
+  console.log('— copies kept on this device —');
+  {
+    const old=seedOf({days:{[T()]:{must:[task('ta','A')],should:[],extra:[]}},notes:[{id:'n1',title:'Note',body:'first words',up:1000,dn:1000,pos:1000}]});
+    const a=await boot({[KEYL]:old}), copies=()=>JSON.parse(a.win.localStorage.getItem(CP)||'[]');
+    ok(copies().length===1&&JSON.parse(copies()[0].data).days[T()].must[0].title==='A','opening the app keeps a copy before anything changes');
+    a.A.copyDaily(); ok(copies().length===1,'one a day');
+    ok(!(await boot({})).win.localStorage.getItem(CP),'an empty planner is not worth a copy');
+    a.S().days[T()].must[0].title='changed'; a.S().days[T()].must[0].done=true; a.S().days[T()].must.push(task('tn','new since')); a.S().notes[0].body='second words'; a.A.save();
+    const later=JSON.parse(JSON.stringify(a.S()));
+    a.click('[data-action="backups"]'); ok(/1 task, 1 note/.test(a.q('#copyModal').textContent),'the panel says what a copy holds');
+    a.click('[data-action="copy-ask"]'); ok(/move to the Bin/.test(a.q('#copyModal').textContent)&&a.S().days[T()].must.length===2,'it asks first and touches nothing');
+    a.click('[data-action="copy-yes"]'); await wait(20);
+    const back=s=>s.days[T()].must.length===1&&s.days[T()].must[0].title==='A'&&!s.days[T()].must[0].done&&s.notes[0].body==='first words';
+    ok(back(a.S()),'the planner is as it was'); ok(!!a.S().bin.tn,'what was added since is in the Bin');
+    ok(copies()[0].why==='restore'&&/second words/.test(copies()[0].data),'and the planner it replaced is itself kept');
+    ok(back(a.A.mergeStates(a.S(),later)),'a sync with a device still holding the newer one does not undo it');
+    for(let i=0;i<6;i++){ a.S().days[T()].must[0].title='v'+i; a.A.copyKeep('import') }
+    ok(copies().filter(c=>c.why!=='day').length===3&&copies().some(c=>c.why==='day'),'one-off copies are capped and never push out the daily ones');
+    /* the planner comes first when the browser is full */
+    const P=a.win.Storage.prototype, real=P.setItem; P.setItem=function(k,v){ if(k===KEYL&&this.getItem(CP)) throw new Error('full'); return real.call(this,k,v) };
+    a.S().days[T()].must[0].title='saved anyway'; a.A.save(); P.setItem=real;
+    ok(/saved anyway/.test(a.win.localStorage.getItem(KEYL))&&a.q('#save').textContent==='saved','out of room, the copies go and the planner is saved');
+  }
+
+  console.log('— ask: off as shipped, careful when on —');
+  {
+    const a=await boot({[KEYL]:seedOf(),agora_dayplanner_synckey:'hs-k'},{fetch:async()=>({ok:true,status:200,text:async()=>'',json:async()=>[]})});
+    const type=(b,t)=>{ const i=b.q('#qi'); i.value=t; i.dispatchEvent(new b.win.Event('input',{bubbles:true})) };
+    type(a,'where is the invoice'); if(/const ASK_ON=false/.test(html)) ok(!a.q('.askrow'),'no Ask row while it is switched off'); else ok(!!a.q('.askrow'),'the Ask row is offered');
+    const sent=[]; let reply={go:'item',kind:'task',id:'ta'};
+    const b=await boot({[KEYL]:seedOf({days:{[T()]:{must:[task('ta','Send invoice',{subtasks:[{id:'s1',title:'secret step',done:false,up:1,dn:1,pos:1}]})],should:[],extra:[]}},notes:[{id:'n1',title:'Plans',body:'secret words',up:1,dn:1,pos:1},{id:'n2',title:'',body:'untitled secret',up:1,dn:1,pos:1}]}),agora_dayplanner_synckey:'hs-k'},
+      {html:html.replace('const ASK_ON=false','const ASK_ON=true'),fetch:async(u,o)=>{ if(/functions\/v1\/ask/.test(u)){ sent.push(o.body); return {ok:true,status:200,json:async()=>reply} } return {ok:true,status:200,text:async()=>'',json:async()=>[]} }});
+    type(b,'where is the invoice'); b.click('.askrow'); await wait(10);
+    ok(!sent.length&&/never sent/.test(b.q('.modal').textContent),'the first time it explains and sends nothing');
+    b.click('[data-action="ask-yes"]'); await wait(30);
+    ok(sent.length===1&&!/secret/.test(sent[0])&&/Send invoice/.test(sent[0]),'titles go, what is inside notes and steps does not');
+    ok(b.q('.task.sel').dataset.id==='ta'&&b.q('#qi').value==='','and the answer opens the task');
+    reply={go:'item',kind:'task',id:'made-up'}; type(b,'something else'); b.click('.askrow'); await wait(30); ok(/Nothing here/.test(b.toast()),'an id that is not here opens nothing');
+  }
 }
 
 console.log('— the docs match reality —');

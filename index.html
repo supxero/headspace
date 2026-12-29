@@ -519,11 +519,17 @@ select option{background:var(--pearl);color:var(--txt)}
 .task:hover{border-color:var(--line2);transform:translateY(-1px);box-shadow:var(--shadow)}
 .task.sel{border-color:var(--denim);background:var(--cloud);box-shadow:0 0 0 1px rgba(var(--denim-rgb),.4),var(--shadow)}
 .task.dragging{opacity:.4}
+/* the bar that says where a dragged card will land; a shadow, so nothing moves */
+.task.ins-before{box-shadow:0 -4px 0 -1px var(--denim)}
+.task.ins-after{box-shadow:0 4px 0 -1px var(--denim)}
 .task.flash{animation:flash .7s ease}
 @keyframes flash{0%{background:rgba(var(--denim-rgb),.4)}100%{background:var(--tasktile)}}
 .trow{display:flex;align-items:flex-start;gap:8px}
 .ttl{flex:1;min-width:0;font-size:14px;line-height:1.35;word-break:break-word;cursor:pointer}
 .task.done .ttl{color:var(--mut2);text-decoration:line-through}
+:root[data-theme="mono"] input[type="time"]{color-scheme:dark}
+.tchip{flex:none;font-family:var(--fbx);font-size:12px;font-weight:600;line-height:1.35;color:var(--navy);background:rgba(var(--ink-rgb),.08);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.task.done .tchip{color:var(--mut2);background:none}
 .subn{font-family:var(--fbx);font-size:12px;color:var(--mut2);white-space:nowrap;margin-top:2px}
 .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .abtn{font-size:12px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);color:var(--mut);background:var(--panel);transition:.14s;white-space:nowrap}
@@ -595,6 +601,13 @@ select option{background:var(--pearl);color:var(--txt)}
 .hcard .haddrow{margin-top:12px}
 .hcard .haddrow input,.wcard .fadd input{font-size:13px}
 .wcard .ftxt span{cursor:pointer}
+.wrep{flex:none}
+.wrep svg{width:14px;height:14px;display:block}
+.wrep.on{color:var(--navy);background:rgba(var(--ink-rgb),.12)}
+.wlast{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;margin-top:8px;padding:4px 0;font-size:12px;color:var(--mut2);text-align:left}
+.wlast .sp{margin-left:auto}
+.wdone{list-style:none;margin:0;padding:0 0 0 24px;font-size:13px;color:var(--mut2)}
+.wdone li{padding:4px 0;word-break:break-word}
 
 /* calendar */
 #cal{flex:1;overflow-y:auto;padding-bottom:16px;min-width:0}
@@ -1177,6 +1190,11 @@ select option{background:var(--pearl);color:var(--txt)}
   /* 2026-12-28: the folder arrow, a folder's name, the sticky's header and Add */
   .fldtog.mini{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .fldtog.mini::before{content:none}
+  /* two of them side by side, so they grow for real instead of overlapping */
+  .wcard .frow .mini{min-width:44px;min-height:44px;margin-top:0;display:inline-flex;align-items:center;justify-content:center}
+  .wcard .frow .mini::before{content:none}
+  .wcard .frow{align-items:center;padding:0}
+  .wlast{min-height:44px}
   .fldhead .fldname{line-height:44px;min-width:44px}
   .stickycap,#qb,.qhit{min-height:44px}
   /* collapsible panel headers: a thin row of text, so grow a downward-biased overlay;
@@ -1210,7 +1228,7 @@ select option{background:var(--pearl);color:var(--txt)}
   #rail .railfoot button{min-height:44px}
   .binrow .nbtn{min-height:44px}
   #fi,#habitAdd,#weekAdd,#calAdd,#syncKeyIn,#jumpDate,#noteTitle,#noteSearch,.addin,.saddrow input,
-  input.abtn,.acts select,#calZone{min-height:44px}
+  input.abtn,.acts select,#calZone,.askrow,.modal select{min-height:44px}
 }
 /* under 900px the boxes are drawn larger (20 and 17px), so the overlays can be
    tighter and still clear 44px without reaching a neighbouring row's centre */
@@ -1304,6 +1322,8 @@ select option{background:var(--pearl);color:var(--txt)}
         <button data-action="export">Export</button>
         <button data-action="import">Import</button>
         <button data-action="bin" id="binBtn">Bin</button>
+        <button data-action="backups">Backups</button>
+        <button data-action="remind">Reminders</button>
         <button data-action="themes">Theme</button>
       </div>
     </div>
@@ -1392,6 +1412,14 @@ function fresh(){
     /* week: the flat sometime-this-week list. list is live; at Monday 00:00 the
        ticked items graduate into hist under the week that closed, unticked stay */
     week:{list:[],hist:{}},
+    /* repeats: which This week items come back every Monday, {id:{title,on,at}}. A key
+       of its own and not a field on the item, because an older version of the app
+       rebuilds an item from the fields it knows and would drop the flag at its first
+       merge; a top level key it has never heard of it carries through. */
+    repeats:{},
+    /* times: the clock time of a task, {id:{t:'15:00',at}}, '' for taken off. Beside the
+       tasks and not on them, for the same reason as repeats. */
+    times:{},
     /* notes: title and body. The body is ONE string on the dn axis: plain text, or
        a small sanitized HTML subset once formatting is used (see the rich engine by
        renderNotes). pinned:true rides pos; pg ('ruled'|'dot') rides up with the title.
@@ -1583,6 +1611,8 @@ function stampLegacy(s){
   if(!s.habits.marks||typeof s.habits.marks!=='object') s.habits.marks={};
   if(!s.week||typeof s.week!=='object'||!Array.isArray(s.week.list)) s.week={list:[],hist:{}};
   if(!s.week.hist||typeof s.week.hist!=='object') s.week.hist={};
+  if(!s.repeats||typeof s.repeats!=='object'||Array.isArray(s.repeats)) s.repeats={};
+  if(!s.times||typeof s.times!=='object'||Array.isArray(s.times)) s.times={};
   if(!Array.isArray(s.notes)) s.notes=[];
   if(!Array.isArray(s.folders)) s.folders=[];
   if(!s.sticky||typeof s.sticky!=='object'||typeof s.sticky.text!=='string') s.sticky={text:'',at:0};
@@ -1704,6 +1734,10 @@ function stateSig(s){
   /* the weekly list's closed weeks count too, or an archive would never push */
   const wh=(s&&s.week&&s.week.hist)||{};
   Object.keys(wh).sort().forEach(w=>out.push('wh '+w+' '+JSON.stringify(arr(wh[w]))));
+  const rp=(s&&s.repeats)||{};
+  Object.keys(rp).sort().forEach(id=>out.push('rp '+id+' '+JSON.stringify(repNorm(rp[id]))));
+  const tm=(s&&s.times)||{};
+  Object.keys(tm).sort().forEach(id=>out.push('tm '+id+' '+JSON.stringify(timeNorm(tm[id]))));
   const tb=(s&&s.tomb)||{};
   Object.keys(tb).sort().forEach(id=>out.push('gone '+id+' '+tb[id]));
   const bn=(s&&s.bin)||{};
@@ -1762,7 +1796,7 @@ function mergeBins(x,y,tomb,alive){
    carried through untouched by carryUnknown(), so a key added to state in future cannot be
    silently dropped the first time two devices merge. A test asserts this list still matches
    fresh(), so adding a key to the canonical shape forces a deliberate choice here. */
-const MERGED_KEYS=['ver','days','carry','focus','floats','habits','week','notes','folders','sticky','settings','tomb','bin'];
+const MERGED_KEYS=['ver','days','carry','focus','floats','habits','week','repeats','times','notes','folders','sticky','settings','tomb','bin'];
 /* the weekly list's closed weeks: plain records, unioned by week then by id, the newer
    `at` winning a shared id. Two devices archiving the same finished item converge. */
 function mergeHist(x,y){
@@ -1777,6 +1811,19 @@ function mergeHist(x,y){
     });
   }));
   Object.keys(out).forEach(w=>out[w].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:1)));
+  return out;
+}
+/* what repeats, and what has a time: per item the later choice wins, and a tie breaks by content so two
+   devices agree. Switching off is an entry too, never a missing one, or an older copy
+   would switch it back on. */
+const repNorm=r=>({title:String((r&&r.title)||''),on:!!(r&&r.on),at:+(r&&r.at)||0});
+const timeNorm=r=>({t:/^([01]\d|2[0-3]):[0-5]\d$/.test(r&&r.t)?r.t:'',at:+(r&&r.at)||0});
+function mergeDated(x,y,norm){
+  const out={};
+  [x||{},y||{}].forEach(src=>Object.keys(src).forEach(id=>{
+    const v=norm(src[id]), c=out[id];
+    if(!c||v.at>c.at||(v.at===c.at&&JSON.stringify(v)<JSON.stringify(c))) out[id]=v;
+  }));
   return out;
 }
 /* habit ticks: one timestamped cell per habit, week and day. Positive means ticked at
@@ -1866,6 +1913,8 @@ function rebuild(keep,tomb,mine,theirs){
       .map(x=>({id:x.id,title:x.title,done:x.done,up:x.up,dn:x.dn,pos:x.pos})),
     hist:mergeHist(mine.week&&mine.week.hist,theirs.week&&theirs.week.hist)
   };
+  out.repeats=mergeDated(mine.repeats,theirs.repeats,repNorm);
+  out.times=mergeDated(mine.times,theirs.times,timeNorm);
   out.folders=Object.keys(keep.folder).map(id=>keep.folder[id]).sort(byOrd)
     .map(x=>({id:x.id,name:x.name,up:x.up,dn:x.dn,pos:x.pos}));
   out.notes=Object.keys(keep.note).map(id=>keep.note[id]).sort(byOrd)
@@ -1935,9 +1984,11 @@ function commit(when){
   clearTimeout(saveT); saveT=null;
   stampChanges(when);
   const str=JSON.stringify(state);
+  undoTrack(prevSnap,when);
   prevSnap=JSON.parse(str);
   try{
-    localStorage.setItem(KEY,str);
+    try{ localStorage.setItem(KEY,str) }
+    catch(e){ lsDel(COPY_LS); localStorage.setItem(KEY,str) }   /* the planner before its copies */
     $('#save').textContent='saved'; $('#save').classList.remove('warn');
   }catch(e){
     $('#save').textContent='not saving'; $('#save').classList.add('warn');
@@ -1946,6 +1997,7 @@ function commit(when){
   }
   paintBin();
   if(!sync.applying) pushSoon();
+  remindPush();
 }
 window.addEventListener('beforeunload',()=>{clearTimeout(saveT);commit()});
 document.addEventListener('visibilitychange',()=>{
@@ -1959,7 +2011,6 @@ setInterval(()=>{ if(!document.hidden) rollIfNewDay() },60000);
    localStorage stays the source of truth. The cloud is a copy under one private key. */
 const SUPABASE_URL='https://yldpazejxahvvhernprq.supabase.co';
 const SUPABASE_KEY='sb_publishable_QPCUCWiCX0NmgL-oJYwW_g_9Oa_Y-5Y';
-const SYNC_TABLE='planner';
 const SKEY_LS='agora_dayplanner_synckey';     /* the key this device uses */
 const SSTAMP_LS='agora_dayplanner_syncstamp'; /* updated_at of the copy this device last agreed with */
 const SBACK_LS='agora_dayplanner_v1_backup';  /* last local state before a pull replaced it */
@@ -2017,22 +2068,26 @@ function syncHeaders(extra){
     'Content-Type':'application/json'
   },extra||{});
 }
-async function cloudGet(k){
+/* THE TABLE IS NEVER ADDRESSED. Both calls go through a database function that takes the
+   exact key and reaches only the row under it (supabase/01-add-key-functions.sql), and nothing
+   else. The key travels in the body, never in the address. Do not go back to addressing
+   the table itself. */
+async function cloudCall(fn,args){
   if(typeof fetch!=='function') throw new Error('This browser cannot reach the cloud.');
-  const url=SUPABASE_URL+'/rest/v1/'+SYNC_TABLE+'?select=data,updated_at&limit=1&sync_key=eq.'+encodeURIComponent(k);
-  const res=await fetch(url,{headers:syncHeaders({'Accept':'application/json'}),cache:'no-store'});
+  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+    method:'POST',cache:'no-store',
+    headers:syncHeaders({'Accept':'application/json'}),
+    body:JSON.stringify(args)
+  });
   if(!res.ok) throw new Error('HTTP '+res.status+' '+(await res.text().catch(()=>'')).slice(0,120));
-  const rows=await res.json();
+  return res;
+}
+async function cloudGet(k){
+  const rows=await (await cloudCall('planner_get',{p_key:k})).json();
   return (Array.isArray(rows)&&rows.length)?rows[0]:null;
 }
 async function cloudPut(k,data,when){
-  if(typeof fetch!=='function') throw new Error('This browser cannot reach the cloud.');
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+SYNC_TABLE,{
-    method:'POST',
-    headers:syncHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
-    body:JSON.stringify([{sync_key:k,data:data,updated_at:when}])
-  });
-  if(!res.ok) throw new Error('HTTP '+res.status+' '+(await res.text().catch(()=>'')).slice(0,120));
+  await cloudCall('planner_put',{p_key:k,p_data:data,p_updated_at:when});
   return true;
 }
 function netFail(e,manual){
@@ -2436,6 +2491,26 @@ function dayRead(d){
   return out;
 }
 function mkTask(title){return {id:uid(),title:title.trim(),done:false,subtasks:[],up:Date.now()}}
+/* ---------- the time of a task ----------
+   Read off the END of what was typed, "Call Ernest 3pm" or "Standup at 9:30", and only
+   for something landing on a day. Anywhere else in the line it is just words. */
+const timeOf=id=>timeNorm(state.times[id]).t;
+function timeSet(id,t){ state.times[id]={t:t||'',at:Date.now()} }
+const timeSay=t=>new Date('2000-01-01T'+t+':00').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function timeRead(raw){
+  const s=String(raw||'').trim();
+  let m=s.match(/^(.*?\S)\s+(?:at\s+|@\s*)?(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*([ap])\.?m\.?$/i), h;
+  if(m){ h=+m[2]%12+(/p/i.test(m[4])?12:0); return {title:m[1],t:String(h).padStart(2,'0')+':'+(m[3]||'00')} }
+  m=s.match(/^(.*?\S)\s+(?:at\s+|@\s*)?([01]?\d|2[0-3]):([0-5]\d)$/i);
+  return m?{title:m[1],t:m[2].padStart(2,'0')+':'+m[3]}:{title:s,t:''};
+}
+/* a task with a time goes in above the first one that is later; after that its place is
+   whatever a drag makes it */
+function placeTimed(task,dest,t){
+  timeSet(task.id,t);
+  const i=day(dest.date)[dest.zone].findIndex(x=>timeOf(x.id)>t);
+  place(task,dest,i<0?null:i);
+}
 function float(id){return state.floats.find(f=>f.id===id)}
 function activeFloat(){return float(state.settings.activeFloat)||state.floats[0]}
 
@@ -2524,6 +2599,34 @@ function weekSweep(){
   state.settings.lastWeek=hweek();
 }
 
+/* ---------- This week items that come back every Monday ----------
+   Each week gets a NEW item, id `<first id>~<monday>`, rather than the old one unticked.
+   The id is worked out and not random, so two devices that both open on Monday make the
+   same item and the merge sees one. An older version of the app sees an ordinary item
+   and files it away like any other, and this one still brings the next back. */
+const repId=id=>String(id).split('~')[0];
+const repOn=id=>!!(state.repeats[repId(id)]||{}).on;
+function repSet(id,title,on){ state.repeats[repId(id)]={title:title,on:on,at:Date.now()} }
+function repeatsDue(){
+  const wk=hweek(), monday=new Date(wk+'T00:00:00').getTime();
+  return Object.keys(state.repeats).filter(rid=>{
+    if(!repNorm(state.repeats[rid]).on) return false;
+    const mine=arr(state.week.list).filter(t=>repId(t.id)===rid);
+    /* still open from before, or already ticked this week: this week has its one */
+    if(mine.some(t=>!t.done||dnOf(t)>=monday)) return false;
+    if(state.tomb[rid+'~'+wk]!=null) return false;
+    /* deleted by hand this week, perhaps by an older version that knows no repeats:
+       leave it be until next Monday. A finished one is in hist and does not count. */
+    const filed={}; Object.keys(state.week.hist).forEach(w=>arr(state.week.hist[w]).forEach(x=>{filed[x.id]=1}));
+    return !Object.keys(state.tomb).some(id=>repId(id)===rid&&!filed[id]&&state.tomb[id]>=monday);
+  });
+}
+function repeatsAdd(){
+  const wk=hweek(), monday=new Date(wk+'T00:00:00').getTime();
+  repeatsDue().forEach(rid=>state.week.list.push({id:rid+'~'+wk,
+    title:repNorm(state.repeats[rid]).title,done:false,up:monday,dn:monday,pos:monday}));
+}
+
 /* The day can turn while the app is still open, and a phone keeps this app running for
    days at a time, so checking only at launch meant the tray never appeared for anyone
    who does not close it. Checked at launch, whenever the app comes back to the front,
@@ -2545,8 +2648,11 @@ function rollIfNewDay(opts){
   if(!state) return 0;
   const dayDue=state.settings.lastRoll!==today();
   const weekDue=state.settings.lastWeek!==hweek();
-  if(!dayDue&&!weekDue) return 0;
+  /* a repeat can also fall due mid week, when a sync brings the news that last week's
+     was finished on another device */
+  if(!dayDue&&!weekDue&&!repeatsDue().length) return 0;
   flushSave();                        /* pending edits keep their own moment */
+  if(dayDue) copyDaily();             /* the planner as yesterday left it */
   const midnight=new Date(today()+'T00:00:00').getTime();
   const n=dayDue?rollover():0;
   /* TODAY ONLY HAS TO KEEP MEANING TODAY. The single column branch returns the
@@ -2565,6 +2671,7 @@ function rollIfNewDay(opts){
      no render may mutate the position it is drawing. */
   if(dayDue&&todayOnlyOn()) showDay(today());
   if(weekDue) weekSweep();
+  repeatsAdd();
   commit(midnight);
   if(n&&!opts.quiet){
     const say=()=>toast(n+' carried over from before');
@@ -2587,6 +2694,330 @@ function doUndo(){
   if(!ui.undo) return;
   ui.undo(); ui.undo=null; $('#toast').innerHTML=''; clearTimeout(undoT);
   save(); render();
+}
+
+/* ================= Ctrl+Z, across the whole app =================
+   Two short stacks of whole trees, memory only. commit() feeds them, so every edit path
+   is covered in one place. What an undo NEVER touches: settings (what the screen is
+   looking at), the words inside a note and the sticky (they have their own undo, and a
+   page typed since must not vanish), a note made since, and the weeks already closed.
+   A tree adopted from another device or tab empties both stacks: stepping back past it
+   would throw away somebody else's work. So does the midnight roll. */
+const UNDO_MAX=30;
+let undoPast=[], undoNext=[], undoing=false;
+function undoWipe(){ undoPast=[]; undoNext=[] }
+/* what a step is measured by: no stamps, no words of a note. A step that would change
+   nothing here is not a step. */
+function undoKey(s){
+  const out=[];
+  eachItem(s,(k,o,m)=>out.push([k,o.id,k==='note'?'':sigC(k,o),k==='note'||k==='habit'?'':sigD(k,o,m),sigP(k,o,m)]));
+  const mk=(s.habits||{}).marks||{};
+  Object.keys(mk).sort().forEach(w=>Object.keys(mk[w]||{}).sort().forEach(id=>
+    Object.keys(mk[w][id]||{}).sort().forEach(d=>{ if(mk[w][id][d]>0) out.push([w,id,d]) })));
+  Object.keys(s.repeats||{}).sort().forEach(id=>{ if(s.repeats[id].on) out.push(['rep',id]) });
+  Object.keys(s.times||{}).sort().forEach(id=>{ const t=timeNorm(s.times[id]).t; if(t) out.push(['tm',id,t]) });
+  return JSON.stringify(out);
+}
+function undoTrack(before,when){
+  if(undoing) return;
+  if(sync.applying||when){ undoWipe(); return }
+  if(!before) return;
+  const now=undoKey(state), was=undoKey(before);
+  if(now===was) return;
+  /* back where the last step began (a tick and its untick, the Undo in a toast): the
+     two cancel, so the next Ctrl+Z reaches the edit before them */
+  if(undoPast.length&&undoPast[undoPast.length-1].k===now) undoPast.pop();
+  else{ undoPast.push({k:was,s:before}); if(undoPast.length>UNDO_MAX) undoPast.shift() }
+  undoNext=[];
+}
+/* ticks and repeats are merged as a union, so a missing one would come straight back
+   from the cloud: taking one away has to be written down, dated now */
+function marksBack(want,have){
+  const t=Date.now(), out=JSON.parse(JSON.stringify(have||{}));
+  [want||{},have||{}].forEach(src=>Object.keys(src).forEach(w=>Object.keys(src[w]||{}).forEach(id=>
+    Object.keys(src[w][id]||{}).forEach(d=>{
+      const on=((((want||{})[w]||{})[id]||{})[d]||0)>0, is=((((have||{})[w]||{})[id]||{})[d]||0)>0;
+      if(on===is) return;
+      if(!out[w]) out[w]={}; if(!out[w][id]) out[w][id]={};
+      out[w][id][d]=on?t:-t;
+    }))));
+  return out;
+}
+function datedBack(want,have,norm,off){
+  const out=mergeDated(have,{},norm), t=Date.now(), same=(x,y)=>JSON.stringify(Object.assign({},x,{at:0}))===JSON.stringify(Object.assign({},y,{at:0}));
+  Object.keys(out).concat(Object.keys(want||{})).forEach(id=>{
+    const v=(want||{})[id]?norm(want[id]):off(out[id]);
+    if(!out[id]||!same(v,out[id])) out[id]=Object.assign(v,{at:t});
+  });
+  return out;
+}
+/* an older tree dressed to become the current one: the tombstones and the bin stay, so
+   stampChanges sees what came back and what went, and tells the other devices */
+function treeBack(old){
+  const s=JSON.parse(JSON.stringify(old)), now={};
+  eachItem(state,(k,o)=>{ now[o.id]=o });
+  eachItem(s,(k,o)=>{ const c=now[o.id]; if(!c) return;
+    o.up=Math.max(upOf(o),upOf(c)); o.dn=Math.max(dnOf(o),dnOf(c)); o.pos=Math.max(posOf(o),posOf(c)) });
+  Object.keys(state).forEach(k=>{ if(MERGED_KEYS.indexOf(k)<0) s[k]=state[k] });
+  s.settings=state.settings; s.tomb=state.tomb; s.bin=state.bin; s.sticky=state.sticky;
+  s.habits.marks=marksBack(old.habits.marks,state.habits.marks);
+  s.repeats=datedBack(old.repeats,state.repeats,repNorm,v=>({title:v.title,on:false}));
+  s.times=datedBack(old.times,state.times,timeNorm,()=>({t:''}));
+  s.week.hist=state.week.hist;
+  return s;
+}
+function undoStep(redo){
+  flushSave();
+  const from=redo?undoNext:undoPast, to=redo?undoPast:undoNext, now=undoKey(state);
+  while(from.length){
+    const s=treeBack(from.pop().s), had={};
+    s.notes.forEach(n=>{ had[n.id]=1 });
+    s.notes=state.notes.filter(n=>!had[n.id]).concat(s.notes.map(n=>{
+      const c=state.notes.find(x=>x.id===n.id); if(!c) return n;
+      const o=Object.assign({},c); delete o.pinned; delete o.folder;
+      if(n.pinned) o.pinned=true; if(n.folder) o.folder=n.folder;
+      o.pos=n.pos; return o;
+    }));
+    if(!s.floats.some(f=>f.id===s.settings.activeFloat)) s.settings.activeFloat=s.floats[0].id;
+    if(undoKey(s)===now) continue;
+    to.push({k:now,s:JSON.parse(JSON.stringify(state))});
+    undoing=true; swapState(s); commit(); undoing=false;
+    if(ui.sel&&!findTask(ui.sel)) ui.sel=null;
+    ui.undo=null; ui.renderKey=''; render();
+    toast(redo?'Put back':'Undone');
+    return true;
+  }
+  toast(redo?'Nothing to put back':'Nothing to undo');
+  return false;
+}
+
+/* ================= reminders =================
+   A device choice, kept with the rest of what this device decides (chromeGet), never in
+   state. Two ways to ring and one tag per task, so a double never shows twice:
+   while Headspace is open it rings by itself; closed, a push from the server does it,
+   once supabase/03-reminders.sql and functions/remind are in place and PUSH_ON is true. */
+const PUSH_ON=false;
+const REMIND_LS='agora_dayplanner_reminded';     /* what has already rung here */
+const remindGet=()=>{ const r=chromeGet().remind||{}; return {on:!!r.on,lead:[0,5,10,30,60].includes(+r.lead)?+r.lead:0} };
+function remindSet(v){ chromeSet('remind',v) }
+const canNotify=()=>typeof Notification!=='undefined';
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* everything timed and still open in the next two weeks, soonest first */
+function remindList(){
+  const lead=remindGet().lead, out=[];
+  for(let i=0;i<=14;i++){
+    const d=plus(i), x=dayRead(d);
+    ZONES.forEach(z=>x[z].forEach(t=>{
+      const c=timeOf(t.id); if(!c||t.done) return;
+      out.push({id:t.id,at:d+'T'+c,due:new Date(d+'T'+c+':00').getTime()-lead*6e4,title:t.title,
+        body:timeSay(c)+(lead?', in '+(lead===60?'an hour':lead+' minutes'):'')});
+    }));
+  }
+  return out.sort((a,b)=>a.due-b.due);
+}
+/* due in the last quarter of an hour and not rung yet: older than that is not news */
+function remindDue(now){
+  let rung=[]; try{ rung=arr(JSON.parse(lsGet(REMIND_LS)||'[]')) }catch(e){}
+  const due=remindList().filter(r=>r.due<=now&&now-r.due<9e5&&!rung.includes(r.id+'@'+r.at));
+  if(due.length) lsSet(REMIND_LS,JSON.stringify(rung.concat(due.map(r=>r.id+'@'+r.at)).slice(-100)));
+  return due;
+}
+async function remindTick(){
+  if(!state||!remindGet().on) return;
+  const due=remindDue(Date.now());
+  for(const r of due){
+    if(!document.hidden) toast(r.title+' · '+r.body);
+    if(!canNotify()||Notification.permission!=='granted') continue;
+    const opt={body:r.body,tag:'hs-'+r.id,icon:'icon-192.png',data:{id:r.id}};
+    try{
+      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+      if(reg) await reg.showNotification(r.title,opt); else new Notification(r.title,opt);
+    }catch(e){}
+  }
+}
+setInterval(remindTick,20000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) remindTick() });
+/* the server's list for this device, sent only when it differs from the last one sent */
+let pushT=null, pushSent='';
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushSub(make){
+  if(!PUSH_ON||!('PushManager' in window)||!navigator.serviceWorker) return null;
+  const reg=await navigator.serviceWorker.getRegistration(); if(!reg) return null;
+  const had=await reg.pushManager.getSubscription(); if(had||!make) return had;
+  const key=await (await cloudCall('reminder_key',{})).json(); if(!key) return null;
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+}
+function remindPush(){ if(!PUSH_ON) return; clearTimeout(pushT); pushT=setTimeout(remindSend,1500) }
+async function remindSend(){
+  try{
+    const on=remindGet().on&&canNotify()&&Notification.permission==='granted', sub=await pushSub(on);
+    if(!sub) return false;
+    const items=on?remindList().filter(r=>r.due>Date.now()).slice(0,100)
+      .map(r=>({id:r.id,due:new Date(r.due).toISOString(),title:r.title.slice(0,140),body:r.body})):[];
+    const now=JSON.stringify([sub.endpoint,items]);
+    if(now!==pushSent){ await cloudCall('reminder_save',{p_sub:sub.toJSON(),p_items:items}); pushSent=now }
+    if(!on) await sub.unsubscribe();
+    return true;
+  }catch(e){ return false }      /* offline: the next change or open sends it */
+}
+function remindBody(){
+  const r=remindGet(), no=!canNotify(), blocked=!no&&Notification.permission==='denied', ios=isIOS()&&no;
+  return '<h3>Reminders</h3>'+
+    '<p>Give a task a time and Headspace tells you when it is due. Type it at the end, like <b>Call Ernest 3pm</b>, or open a task and set it there.</p>'+
+    (ios?'<p class="synchint">On an iPhone, first add Headspace to your home screen: press Share, then Add to Home Screen, and open it from there.</p>'
+      :no?'<p class="synchint">This browser cannot show notifications.</p>'
+      :blocked?'<p class="synchint">Notifications are blocked for this site. Allow them in the browser settings, then come back here.</p>':'')+
+    (r.on&&!no&&!blocked?'<div class="syncrow"><label for="remindLead">Tell me</label><select id="remindLead" data-action="remind-lead">'+
+      [[0,'at the time'],[5,'5 minutes before'],[10,'10 minutes before'],[30,'30 minutes before'],[60,'an hour before']]
+        .map(o=>'<option value="'+o[0]+'"'+(o[0]===r.lead?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>':'')+
+    '<p class="synchint">'+(PUSH_ON
+      ?'It works with Headspace closed too. For that, the titles and times of your timed tasks for the next two weeks are kept on the Headspace server until they are sent.'
+      :'It works while Headspace is open, also in a background tab.')+' This is set on each device.</p>'+
+    '<div class="mrow">'+(no||blocked?'':'<button data-action="remind-toggle" aria-pressed="'+r.on+'">'+(r.on?'Turn off':'Turn on')+'</button>')+
+    '<button class="pri" data-action="mclose" data-close="1">Done</button></div>';
+}
+function remindModal(){
+  $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal" id="remindModal">'+remindBody()+'</div></div>';
+}
+async function remindToggle(){
+  const r=remindGet();
+  if(!r.on&&Notification.permission!=='granted') await Notification.requestPermission();
+  remindSet({on:!r.on&&Notification.permission==='granted',lead:r.lead});
+  const m=$('#remindModal'); if(m) m.innerHTML=remindBody();
+  if(remindGet().on!==r.on) toast(r.on?'Reminders are off on this device':'Reminders are on for this device');
+  remindPush();
+}
+/* a notification was pressed: here when the app was open, through the address when not */
+if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)
+  navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.open) findOpen('task',String(e.data.open)) });
+
+/* ================= ask: AI navigation =================
+   One row in the search panel. It sends the question and the TITLES of tasks and notes,
+   never what is inside them, and gets back one place to open; it can point and nothing
+   more. Off until supabase/functions/ask has a key and a model, and then only for a
+   device that said yes and syncs, because the sync key is what the daily limit hangs on. */
+const ASK_ON=false;
+const askShown=txt=>ASK_ON&&!!sync.key&&txt.length>3&&!/\n/.test(txt);
+function askItems(){
+  const out=[], add=(kind,id,title,where,done)=>out.push({kind:kind,id:id,title:String(title||'').slice(0,120),where:where,done:!!done});
+  state.carry.forEach(t=>add('task',t.id,t.title,'carry-over',t.done));
+  Object.keys(state.days).sort((a,b)=>Math.abs(dayDiff(today(),a))-Math.abs(dayDiff(today(),b)))
+    .forEach(d=>ZONES.forEach(z=>arr(state.days[d][z]).forEach(t=>add('task',t.id,t.title,DOW[new Date(d+'T12:00:00').getDay()]+' '+d,t.done))));
+  state.floats.forEach(f=>f.tasks.forEach(t=>add('task',t.id,t.title,'no date, '+f.name,t.done)));
+  const notes=arr(state.notes).map(n=>({kind:'note',id:n.id,title:String(n.title||'Untitled note').slice(0,120),where:'note',done:false})).slice(0,300);
+  return out.slice(0,800-notes.length).concat(notes);
+}
+function askModal(){
+  $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal"><h3>Ask Headspace</h3>'+
+    '<p>Ask in your own words and it opens the right task, note or day.</p>'+
+    '<p class="synchint">To do that, your question and the titles of your tasks and notes go to Claude, an AI service by Anthropic. What is written inside your notes and steps is never sent. Say yes once on each device.</p>'+
+    '<div class="mrow"><button data-action="mclose" data-close="1">Not now</button><button class="pri" data-action="ask-yes">Yes, use it</button></div></div></div>';
+}
+async function askGo(){
+  const q=$('#qi').value.trim(); if(!q||ui.asking) return;
+  if(chromeGet().ask!=='on'){ askModal(); return }
+  ui.asking=true; renderFind();
+  let a=null, why='';
+  try{
+    const res=await fetch(SUPABASE_URL+'/functions/v1/ask',{method:'POST',headers:syncHeaders(),
+      body:JSON.stringify({key:sync.key,q:q,today:DOW[new Date().getDay()]+' '+today(),items:askItems()})});
+    if(res.ok) a=await res.json(); else why=res.status===429?'That is all the asking for today. Search still works.':'Ask is not answering right now. Search still works.';
+  }catch(e){ why='No connection right now. Search still works.' }
+  ui.asking=false;
+  if($('#qi').value.trim()!==q){ renderFind(); return }     /* they moved on */
+  if(a&&a.go==='item'&&(a.kind==='note'?state.notes.some(n=>n.id===a.id):findTask(a.id))) return findOpen(a.kind,a.id);
+  const s=state.settings, days=a&&a.go==='day'&&/^\d{4}-\d\d-\d\d$/.test(a.day)&&!isNaN(new Date(a.day+'T12:00:00'));
+  if(days||(a&&a.go==='view'&&['board','calendar','floating','notes'].includes(a.view))){
+    if(days){ s.view='board'; s.floatMode=false; showDay(a.day) }
+    else{ s.view=a.view==='floating'?'board':a.view; s.floatMode=a.view==='floating' }
+    ui.findOn=false; $('#qi').value=''; $('#qi').blur(); save(); render(); return;
+  }
+  renderFind(); toast(why||'Nothing here seems to fit that');
+}
+
+/* ================= copies kept on this device =================
+   For the planner that never syncs, whose only copy is this browser. One a day, taken
+   before the day's first change, and one before anything that replaces the planner.
+   Its own key, never in state, never synced. The planner always comes first: when the
+   browser runs out of room, commit() drops the copies rather than fail to save. */
+const COPY_LS='agora_dayplanner_copies';
+const COPY_DAYS=7, COPY_EVENTS=3, COPY_ROOM=1500000;
+function copyList(){
+  try{ return arr(JSON.parse(lsGet(COPY_LS)||'[]')).filter(c=>c&&+c.at>0&&typeof c.data==='string') }
+  catch(e){ return [] }
+}
+function copyKeep(why){
+  let n=0; eachItem(state,k=>{ if(k!=='float') n++ });
+  if(!n&&!(state.sticky&&state.sticky.text)) return false;    /* nothing worth keeping */
+  const data=JSON.stringify(state);
+  let days=0, events=0, room=COPY_ROOM;
+  const list=[{at:Date.now(),why:why,data:data}].concat(copyList()).filter(c=>
+    (c.why==='day'?++days<=COPY_DAYS:++events<=COPY_EVENTS)&&(room-=c.data.length)>=0);
+  while(list.length){
+    try{ localStorage.setItem(COPY_LS,JSON.stringify(list)); return list[0].data===data }
+    catch(e){ list.pop() }
+  }
+  return false;
+}
+function copyDaily(){
+  if(copyList().some(c=>c.why==='day'&&iso(new Date(c.at))===today())) return;
+  copyKeep('day');
+}
+function copyCount(raw){
+  let t=0, n=0;
+  const p=readCloud(JSON.parse(raw)); if(!p) return null;
+  eachItem(p,k=>{ if(k==='task'||k==='wtask') t++; else if(k==='note') n++ });
+  return t+(t===1?' task':' tasks')+', '+n+(n===1?' note':' notes');
+}
+/* newest first, plus the one copy a Pull has always left behind */
+function copyAll(){
+  const list=copyList(), pull=lsGet(SBACK_LS);
+  if(pull) list.push({at:0,why:'pull',data:pull});
+  return list.map(c=>{ try{ return Object.assign({holds:copyCount(c.data)},c) }catch(e){ return null } })
+    .filter(c=>c&&c.holds);
+}
+function copyName(c){
+  if(c.why==='pull') return 'Before the last Pull';
+  const d=new Date(c.at);
+  return DOW[d.getDay()]+' '+MON[d.getMonth()].slice(0,3)+' '+d.getDate()+', '+clock(d);
+}
+const COPY_WHY={day:'kept daily',import:'before an import',restore:'before a restore',pull:'kept by Sync'};
+function copyBody(){
+  const list=copyAll();
+  return '<h3>Backups on this device</h3>'+
+    '<p class="synchint">Headspace keeps a copy of your planner each day you open it, for the last 7 of those days. '+
+    'They live in this browser, so clearing its data clears them too. Export keeps a file you hold yourself.</p>'+
+    (list.length?'':'<div class="empty">No copies yet. The first one is made the next day you open Headspace.</div>')+
+    list.map(c=>'<div class="binrow"><div class="bt"><b>'+copyName(c)+'</b><span>'+c.holds+' · '+(COPY_WHY[c.why]||'')+'</span></div>'+
+      '<button class="nbtn" data-action="copy-ask" data-at="'+c.at+'">Restore</button></div>').join('')+
+    '<div class="mrow">'+
+    '<button class="pri" data-action="mclose" data-close="1">Done</button></div>';
+}
+function copyAsk(at){
+  const m=$('#copyModal'), c=copyAll().find(x=>x.at===at); if(!m||!c) return;
+  m.innerHTML='<h3>Go back to this copy?</h3>'+
+    '<p><b>'+copyName(c)+'</b>, holding '+c.holds+'. Your planner goes back to how it was then'+
+    (sync.key?', here and on your other synced devices':'')+'. Tasks and notes added since move to the Bin. '+
+    'The planner you have now is kept as a backup first.</p>'+
+    '<div class="mrow"><button data-action="backups">Keep what I have</button>'+
+    '<button class="pri" data-action="copy-yes" data-at="'+at+'">Go back</button></div>';
+}
+function copyRestore(at){
+  const c=copyAll().find(x=>x.at===at); if(!c) return false;
+  const old=readCloud(JSON.parse(c.data)); if(!old) return false;
+  flushSave();
+  if(!copyKeep('restore')){ toast('There is no room to keep the planner you have now, so nothing was changed. Export it first.'); return false }
+  const s=treeBack(old), t=Date.now();
+  s.sticky={text:old.sticky.text,at:t};
+  s.week.hist=mergeHist(old.week.hist,state.week.hist);
+  eachItem(s,(k,o)=>{ o.up=t; o.dn=t; o.pos=t });   /* the newest word on every item */
+  /* the copy is from another day, so what it left open rolls into the tray as usual */
+  s.settings.lastRoll=old.settings.lastRoll; s.settings.lastWeek=old.settings.lastWeek;
+  if(!s.floats.some(f=>f.id===s.settings.activeFloat)) s.settings.activeFloat=s.floats[0].id;
+  swapState(s); commit(); undoWipe();
+  rollIfNewDay({quiet:true,boot:true});
+  ui.sel=null; ui.renderKey=''; render();
+  return true;
 }
 
 /* ================= recycle bin =================
@@ -2959,6 +3390,8 @@ function renderFind(){
       '<span class="qt">'+esc(h.title||'Untitled')+(h.sub?'<span class="qs">'+esc(h.sub)+'</span>':'')+'</span>'+
       '<span class="qw">'+esc(h.where)+'</span></button>').join('')+
     (all.length>hits.length?'<div class="qmore">'+(all.length-hits.length)+' more. Keep typing to narrow it down.</div>':'');
+  if(askShown(txt)) $('#qres').innerHTML+='<button class="qhit askrow" data-action="ask"'+(ui.asking?' disabled':'')+'><span class="qt">'+
+    (ui.asking?'Looking…':'Ask: '+esc(txt))+'</span><span class="qw">AI</span></button>';
   const n=txt.split(/\r?\n/).filter(s=>s.trim()).length;
   $('#qnewlbl').textContent=n>1?n+' new tasks in':'New task in';
 }
@@ -3257,6 +3690,7 @@ function card(t,loc){
   let h='<div class="task'+(t.done?' done':'')+(sel?' sel':'')+(ui.flash===t.id?' flash':'')+
     '" draggable="true" data-id="'+t.id+'">'+
     '<div class="trow"><button class="box'+(t.done?' on':'')+'" data-action="tick" data-id="'+t.id+'">✓</button>'+
+    (loc.kind!=='float'&&timeOf(t.id)?'<span class="tchip">'+timeSay(timeOf(t.id))+'</span>':'')+
     '<div class="ttl" data-action="sel" data-id="'+t.id+'">'+esc(t.title)+'</div>'+
     (t.subtasks.length?'<span class="subn">'+sdone+'/'+t.subtasks.length+'</span>':'')+'</div>';
 
@@ -3271,6 +3705,7 @@ function card(t,loc){
       ZONES.forEach(z=>h+='<button class="abtn '+z[0]+'" data-action="zone" data-id="'+t.id+'" data-day="'+today()+'" data-zone="'+z+'">'+ZSHORT[z]+'</button>');
     }
     h+='<input type="date" class="abtn" data-action="pickdate" data-id="'+t.id+'" aria-label="Move to a date" style="padding:2px 6px;font-size:12px;color-scheme:dark">';
+    if(loc.kind==='day') h+='<input type="time" class="abtn" data-action="picktime" data-id="'+t.id+'" aria-label="Time" title="Time" value="'+timeOf(t.id)+'">';
     h+='<select data-action="tofloat" data-id="'+t.id+'"><option value="">file to…</option>'+
        state.floats.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('')+'</select>';
     h+='<button class="abtn" data-action="reorder" data-id="'+t.id+'" data-d="-1">↑</button>'+
@@ -3395,7 +3830,18 @@ function wrow(t){
   return '<div class="frow'+(t.done?' done':'')+'">'+
     '<button class="box'+(t.done?' on':'')+'" data-action="week-tick" data-id="'+t.id+'">✓</button>'+
     '<div class="ftxt"><span data-action="week-rename" data-id="'+t.id+'" title="Rename">'+esc(t.title)+'</span></div>'+
+    '<button class="mini wrep'+(repOn(t.id)?' on':'')+'" data-action="week-repeat" data-id="'+t.id+'" aria-pressed="'+repOn(t.id)+'" '+
+      'title="'+(repOn(t.id)?'Repeats every week. Press to stop':'Repeat every week')+'" aria-label="Repeat every week">'+REP_I+'</button>'+
     '<button class="mini" data-action="week-del" data-id="'+t.id+'" title="Remove" aria-label="Remove">✕</button></div>';
+}
+const REP_I='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2V6.6a2.6 2.6 0 0 1 2.6-2.6H13"/><path d="m11 2 2 2-2 2"/><path d="M13 8.8v.6a2.6 2.6 0 0 1-2.6 2.6H3"/><path d="m5 14-2-2 2-2"/></svg>';
+/* the newest closed week that finished anything. Read only: week.hist is written by
+   weekSweep alone. Named by date when it was not the week just gone. */
+function lastWeekDone(){
+  const w=Object.keys(state.week.hist).filter(k=>k<hweek()&&arr(state.week.hist[k]).length).sort().pop();
+  if(!w) return null;
+  const d=new Date(w+'T12:00:00');
+  return {items:state.week.hist[w],label:w===hweek(plus(-7))?'Last week':'Week of '+MON[d.getMonth()].slice(0,3)+' '+d.getDate()};
 }
 function renderWeekly(){
   const wide=wideLayout();
@@ -3417,6 +3863,12 @@ function renderWeekly(){
       /* bare field, name in aria-label, exactly as habitAddRow */
       '<div class="fadd"><input id="weekAdd" aria-label="Add to this week" data-enter="week" autocomplete="off">'+
       '<button data-action="week-add">Add</button></div>';
+    const lw=lastWeekDone();
+    if(lw){
+      h+='<button class="wlast" data-action="week-last" aria-expanded="'+!!ui.lastWeek+'">'+CHEV(!!ui.lastWeek)+
+        lw.label+'<span class="sp">'+lw.items.length+' done</span></button>';
+      if(ui.lastWeek) h+='<ul class="wdone">'+lw.items.map(x=>'<li>'+esc(x.title)+'</li>').join('')+'</ul>';
+    }
   }
   host.innerHTML=h+'</div>';
 }
@@ -4223,7 +4675,10 @@ function addFromText(text,destStr){
   if(!lines.length) return 0;
   const p=destStr.split(':');
   const dest=p[0]==='float'?{kind:'float',fid:p[1]}:{kind:'day',date:p[1],zone:p[2]};
-  lines.forEach(l=>place(mkTask(l),dest));
+  lines.forEach(l=>{
+    const x=dest.kind==='day'?timeRead(l):{t:''};
+    if(x.t) placeTimed(mkTask(x.title),dest,x.t); else place(mkTask(l),dest);
+  });
   return lines.length;
 }
 
@@ -4347,7 +4802,7 @@ document.addEventListener('click',e=>{
 
     case 'quickadd':{
       const i=$('#qi'), n=addFromText(i.value,$('#qd').value);
-      if(!n) return; i.value=''; i.style.height='auto'; ui.findOn=false;
+      if(!n) return; i.value=''; i.style.height='auto'; ui.findOn=false; ui.typedIn=null;
       toast(n===1?'Added':'Added '+n+' tasks'); break;
     }
     case 'add-open': ui.adding=el.dataset.k; ui.addText=''; break;
@@ -4413,7 +4868,10 @@ document.addEventListener('click',e=>{
 
     case 'sadd':{
       const inp=$('#sadd-'+id); if(!inp||!inp.value.trim()) return;
-      findTask(id).task.subtasks.push({id:uid(),title:inp.value.trim(),done:false}); break;
+      findTask(id).task.subtasks.push({id:uid(),title:inp.value.trim(),done:false});
+      save(); render();
+      const n=$('#sadd-'+id); if(n) n.focus();   /* straight on to the next step */
+      return;
     }
     case 'stick':{
       const t=findTask(id).task, sub=t.subtasks.find(x=>x.id===el.dataset.sid);
@@ -4442,7 +4900,7 @@ document.addEventListener('click',e=>{
        mid-interaction, so the native picker never opens. tofloat was immunised long
        ago, which is why "file to" always worked while the date field did not. */
     case 'tofloat': return;
-    case 'pickdate': return;
+    case 'pickdate': case 'picktime': case 'remind-lead': return;
 
     /* an empty panel's header opens it to add something (ui only, never persisted) */
     case 'panel-toggle': ui.peek[el.dataset.panel]=!ui.peek[el.dataset.panel]; render(); return;
@@ -4526,14 +4984,22 @@ document.addEventListener('click',e=>{
       el.classList.add('pop');
       break;
     }
+    case 'week-last': ui.lastWeek=!ui.lastWeek; renderWeekly(); return;
+    case 'week-repeat':{
+      const t=state.week.list.find(x=>x.id===id); if(!t) return;
+      const on=!repOn(id); repSet(id,t.title,on);
+      toast(on?'Repeats every week. Once ticked, it comes back on Monday.':'No longer repeats');
+      break;
+    }
     case 'week-rename':{
       el.contentEditable=true; el.dataset.kind='weekrename'; el.focus(); return;
     }
     case 'week-del':{
       const idx=state.week.list.findIndex(x=>x.id===id); if(idx<0) return;
-      const t=state.week.list.splice(idx,1)[0];
-      toast('Deleted "'+t.title.slice(0,28)+'"',
-        ()=>state.week.list.splice(Math.min(idx,state.week.list.length),0,t));
+      const t=state.week.list.splice(idx,1)[0], rep=repOn(id);
+      if(rep) repSet(id,t.title,false);    /* deleting it means every week of it */
+      toast('Deleted "'+t.title.slice(0,28)+'"'+(rep?', and it will not repeat':''),
+        ()=>{ state.week.list.splice(Math.min(idx,state.week.list.length),0,t); if(rep) repSet(id,t.title,true) });
       break;
     }
 
@@ -4778,9 +5244,16 @@ document.addEventListener('click',e=>{
     case 'bin-purge': purgeBin(el.dataset.id); return;
     case 'bin-empty': confirmEmptyBin(); return;
     case 'bin-back': refreshBinModal(); return;
+    case 'backups': $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal" id="copyModal">'+copyBody()+'</div></div>'; return;
+    case 'copy-ask': copyAsk(+el.dataset.at); return;
+    case 'copy-yes': if(copyRestore(+el.dataset.at)){ $('#modalRoot').innerHTML=''; toast('Back to that copy') } return;
     case 'bin-empty-yes': emptyBinNow(); return;
 
     case 'help': helpModal(); return;
+    case 'remind': remindModal(); return;
+    case 'remind-toggle': remindToggle(); return;
+    case 'ask': askGo(); return;
+    case 'ask-yes': chromeSet('ask','on'); $('#modalRoot').innerHTML=''; ui.findOn=true; askGo(); return;
     /* theme cases MUST return: the choice is a device preference, not state, so
        it may never touch save() or the render/sync path */
     case 'themes': themeModal(); return;
@@ -4831,6 +5304,16 @@ document.addEventListener('change',e=>{
     const z=f&&f.from.kind==='day'?f.from.zone:'must';
     move(el.dataset.id,{kind:'day',date:el.value,zone:z}); save(); render();
   }
+  /* patched, not rendered: the field reports every part of the time as it is typed, and a
+     render would take it out from under the fingers */
+  if(el.dataset.action==='picktime'){
+    timeSet(el.dataset.id,el.value); save();
+    const row=el.closest('.task').querySelector('.trow'); let c=row.querySelector('.tchip');
+    if(!el.value){ if(c) c.remove() }
+    else{ if(!c){ c=document.createElement('span'); c.className='tchip'; row.insertBefore(c,row.querySelector('.ttl')) }
+      c.textContent=timeSay(el.value) }
+  }
+  if(el.dataset.action==='remind-lead'){ remindSet({on:true,lead:+el.value}); remindPush() }
   if(el.id==='jumpDate'&&el.value){
     showDay(el.value); save(); render();
   }
@@ -4851,11 +5334,12 @@ document.addEventListener('change',e=>{
         const p=JSON.parse(r.result);
         if(!p.days&&!p.floats) throw 0;
         const f=fresh();
+        flushSave(); copyKeep('import');
         /* an import replaces this device's planner, so whatever it brings counts as
            the newest word on those items and whatever it drops counts as removed */
         swapState(stampLegacy({...f,...p,settings:{...f.settings,...(p.settings||{})}}));
         eachItem(state,(k,o)=>{ o.up=Date.now() });
-        commit(); render(); toast('Imported');
+        commit(); undoWipe(); render(); toast('Imported');
       }catch(err){ toast('That file could not be read as a Headspace export') }
     };
     r.readAsText(el.files[0]); el.value='';
@@ -4889,6 +5373,15 @@ document.addEventListener('keydown',e=>{
     }
   }
 
+  /* Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z to put it back. A field holding something keeps
+     the browser's own undo; an empty one nobody has typed in has nothing to undo, and
+     the add fields sit focused and empty right after an add. */
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zyZY]$/.test(e.key)&&!$('#modalRoot').innerHTML){
+    const field=el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||'');
+    if(!field||(el.value===''&&ui.typedIn!==el)){
+      e.preventDefault(); undoStep(/y/i.test(e.key)||e.shiftKey); return;
+    }
+  }
   /* Ctrl+K or Cmd+K goes to the search of the view on screen */
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){
     const f=state.settings.view==='notes'?$('#noteSearch'):$('#qi');
@@ -4954,7 +5447,7 @@ document.addEventListener('blur',e=>{
   if(d.kind==='folderrename'){ const f=arr(state.folders).find(x=>x.id===d.fid); if(f) f.name=txt }
   if(d.kind==='focusrename'){ const f=state.focus.find(x=>x.id===d.id); if(f) f.title=txt }
   if(d.kind==='habitrename'){ const h=state.habits.list.find(x=>x.id===d.id); if(h) h.name=txt }
-  if(d.kind==='weekrename'){ const t=state.week.list.find(x=>x.id===d.id); if(t) t.title=txt }
+  if(d.kind==='weekrename'){ const t=state.week.list.find(x=>x.id===d.id); if(t){ t.title=txt; if(repOn(t.id)) repSet(t.id,txt,true) } }
   delete el.dataset.kind;
   save(); render();
 },true);
@@ -5005,6 +5498,7 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragend',()=>{
   $$('.dragging').forEach(n=>n.classList.remove('dragging'));
   $$('.drop').forEach(n=>n.classList.remove('drop','drop-before','drop-after'));
+  dropCue(null);
   ui.drag=null;
 });
 document.addEventListener('dragover',e=>{
@@ -5036,7 +5530,22 @@ document.addEventListener('dragover',e=>{
   e.preventDefault(); e.dataTransfer.dropEffect='move';
   $$('.drop').forEach(n=>n!==z&&n.classList.remove('drop'));
   z.classList.add('drop');
+  if(ui.drag.type==='task') dropCue(dropSpot(z,e.clientY));
 });
+/* WHERE A CARD WILL LAND: above the first card whose middle is below the pointer, or
+   after the last one. Named by the neighbour's id, never by an index, so lifting the
+   dragged card out of the same list cannot shift the answer. Null is an empty list. */
+function dropSpot(z,y){
+  const cards=[...z.querySelectorAll('.task')].filter(c=>c.dataset.id!==ui.drag.id);
+  if(!cards.length) return null;
+  const c=cards.find(x=>{ const r=x.getBoundingClientRect(); return y<r.top+r.height/2 });
+  return c?{el:c,after:false}:{el:cards[cards.length-1],after:true};
+}
+function dropCue(at){
+  const cls=at?(at.after?'ins-after':'ins-before'):'';
+  $$('.ins-before,.ins-after').forEach(n=>{ if(!at||n!==at.el||!n.classList.contains(cls)) n.classList.remove('ins-before','ins-after') });
+  if(at) at.el.classList.add(cls);
+}
 document.addEventListener('drop',e=>{
   if(ui.drag&&ui.drag.type==='tab'){
     const c=e.target.closest('.col.backlog'), fid=ui.drag.fid;
@@ -5055,7 +5564,16 @@ document.addEventListener('drop',e=>{
   const dest=z.dataset.drop==='day'
     ? {kind:'day',date:z.dataset.day,zone:z.dataset.zone}
     : {kind:'float',fid:z.dataset.fid};
-  if(ui.drag.type==='task'){ move(ui.drag.id,dest) }
+  if(ui.drag.type==='task'){
+    const at=dropSpot(z,e.clientY);
+    dropCue(null);
+    const t=pull(ui.drag.id);
+    if(t){
+      const list=dest.kind==='day'?day(dest.date)[dest.zone]:(float(dest.fid)||state.floats[0]).tasks;
+      const i=at?list.findIndex(x=>x.id===at.el.dataset.id):-1;
+      place(t,dest,i<0?null:i+(at.after?1:0)); ui.flash=t.id;
+    }
+  }
   else{
     const parent=findTask(ui.drag.pid);
     if(parent){
@@ -5312,7 +5830,7 @@ function confirmTabDelete(f){
 function helpModal(){
   $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal">'+
     '<h3>How this space works</h3>'+
-    '<p><b>Days, not hours.</b> Each day has three zones: <b style="color:var(--must)">Prio 0</b>, '+
+    '<p><b>Days first, hours if you want them.</b> Each day has three zones: <b style="color:var(--must)">Prio 0</b>, '+
     '<b style="color:var(--should)">Prio 1</b>, and <b style="color:var(--extra)">Extra</b>, your free-time band, '+
     'locked until every Prio 0 is ticked.</p>'+
     '<p><b> Free Floating</b> holds everything with no date yet. Add tabs to categorise it (Ideas, Errands, Someday). '+
@@ -5323,19 +5841,24 @@ function helpModal(){
     'Switching it on always brings you back to today, and while it is on <b>Prev</b> and <b>Next</b> step one day at a time '+
     'rather than a week. Press it again for the seven days back. It is a per-device choice, never carried to your other '+
     'devices, and phones do not show it because their board is one day already.</p>'+
-    '<p><b>Calendar view.</b> Coloured dots show open tasks per day (purple Must, blue Should, green Extra). '+
+    '<p><b>Calendar view.</b> Coloured dots show open tasks per day for Prio 0, Prio 1 and Extra. '+
     'Tap a date to see its list and add straight into it.</p>'+
     '<p><b>True north</b> holds the mindset you set for the week: a statement, a quote, a line to steer by. '+
     'It stays in view while you hold it. When the week moves on, set it aside and it keeps the date, '+
     'so you can look back at what you actually held yourself to.</p>'+
     '<p><b>Editing.</b> Double click a task to change its words, or press the pencil on a phone. Open a task to add steps, press a step to reword it, ⤴ pops one out as its own task, '+
-    'and on a laptop you can drag subtasks between cards.</p>'+
+    'and on a laptop you can drag a card to the spot you want, or drag subtasks between cards.</p>'+
     '<p><b>Carry-over.</b> At midnight, unfinished tasks slide into the tray for a morning triage. '+
     'Nothing silently disappears.</p>'+
     '<p><b>Search</b> finds tasks and notes from the box at the top, or press Ctrl K. The same box adds: type something new, '+
     'choose where it goes, and press Add. Paste a whole list and every line becomes its own task.</p>'+
+    '<p><b>Times.</b> End a task with a time, like Call Ernest 3pm, or open it and set one. Turn on <b>Reminders</b> to be told.</p>'+
+    '<p><b>This week</b> holds things to do sometime this week. Press the arrows on one to bring it back every Monday, '+
+    'and open <b>Last week</b> under the list to see what you finished.</p>'+
+    '<p><b>Changed your mind?</b> Ctrl Z takes back the last change, and Ctrl Y puts it back.</p>'+
     '<p><b>Deleting is forgiving.</b> Undo sits in the toast for 5 seconds, and after that '+
-    'anything deleted waits in the <b>Bin</b>, next to Help and Sync, for 30 days before it goes for good.</p>'+
+    'anything deleted waits in the <b>Bin</b>, next to Help and Sync, for 30 days before it goes for good. '+
+    '<b>Backups</b> keeps a daily copy of the planner on this device.</p>'+
     '<p><b>Saving</b> is automatic. Export and Import move your data between devices as a file.</p>'+
     '<p><b>Sync</b> keeps two devices on the same planner without a login. Open it, generate a key, '+
     'then paste that same key on your phone or laptop. Changes go up on their own and the newer copy wins.</p>'+
@@ -5351,6 +5874,7 @@ document.addEventListener('focusin',e=>{
 function grow(){ const t=$('#qi'); if(!t) return; t.style.height='auto';
   t.style.height=Math.min(170,Math.max(44,t.scrollHeight))+'px' }
 document.addEventListener('input',e=>{
+  ui.typedIn=e.target;
   if(e.target.id==='qi'){ grow(); ui.findOn=true; ui.findAt=0; renderFind() }
   if(e.target.classList&&e.target.classList.contains('addin')) ui.addText=e.target.value;
   /* the notes editor: every keystroke lands in state and rides the normal save
@@ -5454,14 +5978,18 @@ if('serviceWorker' in navigator){
 
 /* ---------- boot ---------- */
 load();
+copyDaily();               /* before anything on screen can change it */
 themeApply(themeGet());   /* the head script already set the attribute; this keeps the meta in step */
 rollIfNewDay({delay:true,boot:true});
 if(!state.settings.stripDay) state.settings.stripDay=today();
 render();
 syncBoot();
+remindTick(); remindPush();
+if(/^#t=/.test(location.hash)){ const id=decodeURIComponent(location.hash.slice(3)); history.replaceState(null,'',location.pathname); findOpen('task',id) }
 window.A={state,ui,render,rollover,findTask,move,reorderTab,tally,streak,save:commit,
   sync,syncPush:()=>pushNow(true),syncPull:()=>pullNow(true),newSyncKey,
   mergeStates,flatten,stateSig,readCloud,stampLegacy,syncCycle,
+  undoStep,copyKeep,copyDaily,copyList,copyRestore,repeatsDue,timeRead,remindDue,remindTick,remindList,
   restoreBin,purgeBin,emptyBinNow,binList,fresh,MERGED_KEYS,rollIfNewDay,pastOpenCount,
   themeGet,themeSet,railOpen,railSet,
   get live(){ return state }};

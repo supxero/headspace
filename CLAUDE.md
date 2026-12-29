@@ -41,6 +41,12 @@ This is a single-file day-planner web app. Read this before making changes.
 - ONE LAYOUT BOUNDARY, and the stylesheet owns it: narrow is `max-width:900px`, wide is `min-width:901px`, and the script reads `wideLayout()` (`window.innerWidth>=WIDE_FROM`, 901) everywhere. Never inline a width comparison beside it, in JS or CSS: at exactly 900 the wide structure was being built into the narrow sheet, and no viewport profile stands on the pixel. A test resolves the real cascade at 899, 900 and 901 and boots windows at all three.
 - `settings.trayOpen` comes down wherever the carry empties, including when another device empties it: that rule lives in `adopt()`, the single funnel every foreign state arrives through. Do not add a second copy at a call site.
 - Today only keeps meaning today. `rollIfNewDay()` re-centres it with `showDay(today())` when the day turns, whatever day was being looked at, and BOTH directions of the switch go through `showDay(today())` so leaving it lands the week that holds today. Never write `boardOffset` or `stripDay` by hand: the pair is kept in step by `shiftBoard`/`showDay` alone.
+- THE APP NEVER ADDRESSES THE SYNC TABLE (2026-12-29). `cloudGet` and `cloudPut` call the database functions `planner_get` and `planner_put` (`supabase/01-add-key-functions.sql`), which reach only the row under the exact key. Never go back to addressing the table, and never put the sync key in an address. The functions go in before this app version is live.
+- `state.repeats` and `state.times` are top level maps keyed by item id, `{...,at}`, merged by `mergeDated` (later `at` wins). They are NOT fields on the item on purpose: an app that does not know a field drops it from the item at its first merge, and carries an unknown top level key through. Switching off is an entry (`on:false`, `t:''`), never a deleted one.
+- A repeating This week item is a new item each Monday, id `<first id>~<monday>`, so two devices make the same one. `repeatsAdd` is called by `rollIfNewDay` only.
+- Ctrl+Z works on whole trees kept by `commit()` (`undoTrack`), memory only. It never touches settings, the words of a note, the sticky, or a note made since, and both stacks are emptied when another device's tree is adopted. Do not relax that: stepping back past an adopt removes somebody else's work.
+- `agora_dayplanner_copies` holds the on-device backups (7 daily, 3 one-off). The planner comes first: `commit()` drops the copies if the browser is out of room. `agora_dayplanner_reminded` is what has already rung. Do not rename either.
+- `PUSH_ON` and `ASK_ON` ship false. Turn one on only when its server side is deployed (`supabase/03-reminders.sql` with `functions/remind`; `supabase/04-ask.sql` with `functions/ask` and its two settings). Ask sends titles only, never note bodies or steps, and no key ever goes in the page.
 - A render must not create what it draws. `day()` creates the day it returns; `dayRead()` is the read-only shape for anything that is only looking (`renderCal`'s day panel was growing the planner by one empty day per click).
 - A slot a render can empty must carry its spacing on `:not(:empty)`, or it holds a band of canvas open in every view that does not draw it. All five keep it now: `#tray`, `#habits`, `#weekMobile`, `#boardnav`, and `#strip` (which stays `display:none` while empty rather than taking a margin). A test enforces it.
 - The sticky note is ONE synced block, `state.sticky = {text, at}`, not an item: the stamp is written AT the keystroke together with the text (never let those two separate, or the debounce race from Section 5 of REVIEW.md comes back), it merges whole by later `at`, and its `<textarea>` is static markup that no render may rebuild. Two devices editing it concurrently keep the later text whole; that limit is documented, not solved.
@@ -61,7 +67,7 @@ From the project root:
   ```
   cd tests && npm install   # first time only, installs jsdom
   cd ..                     # run from the project root: test.js reads ./index.html
-  node tests/test.js        # expect: RESULT: 1710 passed, 0 failed
+  node tests/test.js        # expect: RESULT: 1789 passed, 0 failed
                             # the suite checks this number itself and tells you when to bump it
   ```
 - Viewport suite (real headless Chrome; run it for anything that touches layout, colour
