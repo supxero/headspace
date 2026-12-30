@@ -5767,7 +5767,12 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   /* on screen */
   const T0=A.apptsOn&&iso(0); function iso(n){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10) }
   b.click('[data-action="view"][data-v="calendar"]'); await wait(10);
-  ok(b.qa('.tgcol').length===7&&!!b.q('.tgnow'),'a wide screen opens on the week, with a line at now');
+  ok(!!b.q('.calgrid')&&!b.q('.tgcol'),'the calendar opens on the month');
+  b.click('[data-action="cal-mode"][data-m="week"]'); await wait(5);
+  ok(b.qa('.tgcol').length===7&&!!b.q('.tgnow'),'Week shows the hours, with a line at now');
+  b.click('[data-action="cal-nav"][data-d="1"]'); b.click('[data-action="view"][data-v="board"]'); b.click('[data-action="view"][data-v="calendar"]'); await wait(5);
+  ok(!!b.q('.calgrid')&&!!b.q('.cell.today'),'and coming back from the board is the month again, this month');
+  b.click('[data-action="cal-mode"][data-m="week"]'); await wait(5);
   b.click('.tgcol.today'); ok(!!b.q('#apptModal'),'pressing the hours opens the form');
   b.click('[data-action="appt-save"]'); ok(/title/.test(b.q('#apErr').textContent),'which wants a title');
   b.set('#apT','Dentist <b>'); b.set('#apS','15:00'); ok(b.q('#apE').value==='16:00','a new start carries the end along');
@@ -5788,7 +5793,7 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   b.click('[data-s="one"]'); await wait(10); ok(/09-01 \S+ Rent due \| 09-20 \S+ Rent$/.test(at('2027-09-01','2027-09-30')),'and does what was answered');
   b.click('[data-action="cal-mode"][data-m="list"]'); await wait(5); ok(/Rent due/.test(b.q('.calist').textContent)&&/Rent/.test(b.q('.calist').textContent),'Schedule lists them');
   b.click('[data-action="cal-mode"][data-m="month"]:not([data-day])'); await wait(5); ok(b.qa('.cell .cap').length===2,'Month shows them by name');
-  ok(JSON.parse(b.x.localStorage.getItem('agora_dayplanner_chrome')).cal==='month'&&!('cal' in A.live.settings),'how it is shown stays on this device');
+  ok(!('cal' in JSON.parse(b.x.localStorage.getItem('agora_dayplanner_chrome')||'{}'))&&!('cal' in A.live.settings),'and which one was looked at is written nowhere');
   /* search, reminders, backups */
   const i=b.q('#qi'); i.value='dentist'; i.dispatchEvent(new b.x.Event('input',{bubbles:true})); i.dispatchEvent(new b.x.FocusEvent('focusin',{bubbles:true}));
   ok(!!b.q('.qhit[data-kind="appt"]'),'search finds them'); b.click('.qhit[data-kind="appt"]'); await wait(5); ok(b.q('#apT')&&b.q('#apT').value==='Dentist <b>','and opens the one pressed'); b.click('[data-close]');

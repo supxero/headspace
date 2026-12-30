@@ -1,7 +1,7 @@
 /* Headspace day planner — offline cache.
    BUMP THIS VERSION whenever you upload a new index.html,
    otherwise phones keep serving the old copy from cache. */
-const CACHE = 'headspace-v59';
+const CACHE = 'headspace-v60';
 const FILES = ['./','./index.html','./manifest.webmanifest',
                './icon-180.png?v=3','./icon-192.png?v=3','./icon-512.png?v=3','./icon-512-maskable.png?v=3'];
 

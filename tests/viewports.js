@@ -1284,8 +1284,7 @@ async function runProfile(browser, base, prof) {
   /* ---- G. calendar ---- */
   await flow('calendar', async () => {
     await act({ css: '.navbtn[data-action="view"][data-v="calendar"]' });
-    /* the hours first: it is what the calendar opens on */
-    await page.waitForSelector('.tgcol');
+    await page.waitForSelector('.calgrid');
     await page.evaluate(d => { const P = v => window.A.apptPut('', v, 'one');
       P({ t: 'Standup', d, s: '09:00', e: '10:00', r: { f: 'day', n: 1 } });
       P({ t: 'Dentist', d, s: '14:00', e: '15:30', p: 'Main Street', c: 'rose' });

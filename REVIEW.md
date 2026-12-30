@@ -969,7 +969,7 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 
 ## 26. Appointments (2026-12-30)
 
-- **Calendar has four ways to be looked at:** Day and Week with the hours, Month, and Schedule. A wide screen opens on Week, a phone on Day; the choice is kept per device.
+- **Calendar has four ways to be looked at:** Day and Week with the hours, Month, and Schedule. It opens on this month every time (v60, the owner's call); the others last while the calendar stays open.
 - **Appointments** have a start and an end or a whole day, a place, details, a colour, a reminder of their own and a repeat: by day, week, month (several dates, or several weekdays) or year, with an end. A date a short month lacks means its last day.
 - **Mouse:** pull on empty hours to make one, pull one to move it, pull its foot to change its length. Touch taps instead, since the same pull has to scroll there.
 - **Known limits.** Timed ones stay within one day. No guests, video links, other calendars or time zones. An app older than v58 carries appointments but cannot merge two different sets of them.

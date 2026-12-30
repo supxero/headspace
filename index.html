@@ -4888,11 +4888,9 @@ function repSay(a){
   if(r.f==='year') s+=' on '+(+a.d.slice(8))+' '+MON[+a.d.slice(5,7)-1];
   return s+(r.c?', '+r.c+' times':r.u?', until '+daySay(r.u):'');
 }
-/* which way this screen shows the calendar: a device choice, like the sticky */
-function calMode(){
-  const c=chromeGet().cal;
-  return ['day','week','month','list'].includes(c)?c:wideLayout()?'week':'day';
-}
+/* MONTH IS WHERE THE CALENDAR OPENS, every time and on every screen. Day, Week and
+   Schedule last only while the calendar stays open, so the choice is held in memory */
+const calMode=()=>ui.calMode||'month';
 const calDay=()=>ui.calDay||today();
 function calDays(){
   const d=calDay(); if(calMode()==='day') return [d];
@@ -5439,7 +5437,9 @@ document.addEventListener('click',e=>{
       break;
     }
     /* a menu item goes to the place it names: Board always means the dated board */
-    case 'view': s.view=el.dataset.v; s.floatMode=false; break;
+    case 'view':
+      if(el.dataset.v==='calendar'){ ui.calMode='month'; ui.calDay=null; s.calOffset=0; s.calSel=null }
+      s.view=el.dataset.v; s.floatMode=false; break;
     case 'floatview': s.view='board'; s.floatMode=true; break;
     case 'find-open': findOpen(el.dataset.kind,id); return;
     case 'sticky-toggle':{
@@ -5898,7 +5898,7 @@ document.addEventListener('click',e=>{
 
     case 'cal-mode':
       if(el.dataset.day) ui.calDay=el.dataset.day;
-      chromeSet('cal',el.dataset.m); if(el.dataset.m==='month') calShow(calDay());
+      ui.calMode=el.dataset.m; if(el.dataset.m==='month') calShow(calDay());
       if(el.dataset.m==='month'&&!el.dataset.day) s.calSel=null;
       render(); return;
     case 'cal-slot':{ const m=Math.min(23*60,Math.floor(evMin(e,el)/30)*30); apptNew(el.dataset.day,Math.max(0,m),Math.max(0,m)+60); return }
