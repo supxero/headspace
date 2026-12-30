@@ -3887,8 +3887,11 @@ console.log('— themes: the switch is instant, device-local, and invisible to s
   ok(!!q('#themeModal'),'it opens the theme modal');
   const opts=qa('#themeModal [data-action="theme-set"]');
   ok(opts.length===2,'two options, no more');
-  ok(opts.map(b=>b.textContent).join(',')==='Cloud blue,Monochrome','both named plainly');
+  ok(opts.map(b=>b.textContent).join(',')==='Monochrome,Cloud blue','both named plainly');
   ok(opts[0].getAttribute('aria-pressed')==='true','the active theme is the marked one');
+  ok(A.themeGet()==='mono'&&doc.documentElement.getAttribute('data-theme')==='mono'&&w.localStorage.getItem('agora_dayplanner_theme')===null,
+    'Monochrome is what a device that never chose gets, and nothing is written for it');
+  click('[data-action="theme-set"][data-t="sky"]'); await wait(25);
   ok(/never syncs/.test(q('#themeModal').textContent),'the modal says the choice stays on this device');
 
   const before={planner:w.localStorage.getItem('agora_dayplanner_v1'),sig:A.stateSig(S())};
@@ -3900,7 +3903,7 @@ console.log('— themes: the switch is instant, device-local, and invisible to s
   ok(A.stateSig(S())===before.sig,'the state signature is untouched, so sync has nothing to push');
   ok(!('theme' in S())&&!('theme' in S().settings),'no theme field ever reaches state or settings');
   ok(A.MERGED_KEYS.indexOf('theme')<0,'the merge whitelist has never heard of it');
-  ok(qa('#themeModal [data-action="theme-set"]')[1].getAttribute('aria-pressed')==='true','the modal marks the new choice at once');
+  ok(qa('#themeModal [data-action="theme-set"]')[0].getAttribute('aria-pressed')==='true','the modal marks the new choice at once');
   ok(A.themeGet()==='mono','themeGet answers the stored choice');
 
   click('[data-action="theme-set"][data-t="sky"]'); await wait(25);
@@ -4017,8 +4020,13 @@ console.log('— themes: the choice survives a fresh boot —');
 {
   const dom2=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,
     beforeParse(win){ try{win.localStorage.setItem('agora_dayplanner_theme','mono')}catch(e){} }});
+  const dom3=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,
+    beforeParse(win){ win.localStorage.setItem('agora_dayplanner_theme','sky') }});
   await wait(300);
-  const w2=dom2.window;
+  const w2=dom2.window, w3=dom3.window;
+  ok(w3.document.documentElement.getAttribute('data-theme')===null&&w3.A.themeGet()==='sky'&&
+    w3.document.querySelector('meta[name="theme-color"]').getAttribute('content')==='#CFE3F1','whoever chose Cloud blue keeps it');
+  w3.close();
   ok(w2.document.documentElement.getAttribute('data-theme')==='mono','a fresh boot paints mono from the head script');
   ok(w2.document.querySelector('meta[name="theme-color"]').getAttribute('content')==='#070708','the meta is set before the app script runs');
   ok(!!w2.A&&w2.A.themeGet()==='mono','the app agrees with the head script after boot');

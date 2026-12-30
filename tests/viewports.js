@@ -123,6 +123,8 @@ function bootstrap(seedJson) {
   try {
     if (!localStorage.getItem('__vp_seeded')) {
       localStorage.setItem('agora_dayplanner_v1', seedJson);
+      /* the flows start in Cloud blue and switch; the default itself is test.js's job */
+      localStorage.setItem('agora_dayplanner_theme', 'sky');
       localStorage.setItem('__vp_seeded', '1');
     }
   } catch (e) {}

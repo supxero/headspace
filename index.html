@@ -1,21 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="mono">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Headspace — Day Planner</title>
 <meta name="description" content="A calm daily planner: musts, shoulds and free time.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#CFE3F1">
+<meta name="theme-color" content="#070708">
 <script>
 /* Theme boot: the stored choice must be on <html> before the stylesheet paints,
    or one frame of the other theme flashes. Device preference only, read from its
-   own localStorage key; the planner state never carries it and sync never sees it. */
+   own localStorage key; the planner state never carries it and sync never sees it.
+   Monochrome is the default and is written on <html> itself; only a stored choice of
+   Cloud blue takes it off. */
 try{
-  if(localStorage.getItem('agora_dayplanner_theme')==='mono'){
-    document.documentElement.setAttribute('data-theme','mono');
+  if(localStorage.getItem('agora_dayplanner_theme')==='sky'){
+    document.documentElement.removeAttribute('data-theme');
     var __tm=document.querySelector('meta[name="theme-color"]');
-    if(__tm) __tm.setAttribute('content','#070708');
+    if(__tm) __tm.setAttribute('content','#CFE3F1');
   }
   /* The rail's collapsed state rides the same contract as the theme: device chrome,
      its own key, never in `state`, never synced. Applied here for the same reason
@@ -28,8 +30,8 @@ try{
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Headspace">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
-<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="icon" href="icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2572,15 +2574,15 @@ const THEMES={
   sky:{label:'Cloud blue',tc:'#CFE3F1'},
   mono:{label:'Monochrome',tc:'#070708'}
 };
-function themeGet(){ return lsGet(THEME_LS)==='mono'?'mono':'sky' }
+function themeGet(){ return lsGet(THEME_LS)==='sky'?'sky':'mono' }
 function themeApply(t){
   if(t==='mono') document.documentElement.setAttribute('data-theme','mono');
   else document.documentElement.removeAttribute('data-theme');
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content',(THEMES[t]||THEMES.sky).tc);
+  if(m) m.setAttribute('content',(THEMES[t]||THEMES.mono).tc);
 }
 function themeSet(t){
-  t=THEMES[t]?t:'sky';
+  t=THEMES[t]?t:'mono';
   lsSet(THEME_LS,t); themeApply(t); refreshThemeModal();
 }
 
@@ -2624,8 +2626,8 @@ function themeBody(){
     '" aria-pressed="'+(cur===t?'true':'false')+'">'+THEMES[t].label+'</button>';
   return '<h3>Theme</h3>'+
     '<p>How this device paints the planner. Two themes, same app: layout, spacing and every feature are identical, only colour changes.</p>'+
-    '<div class="syncrow">'+opt('sky')+opt('mono')+'</div>'+
-    '<p class="synchint">Cloud blue is the original palette. Monochrome is near-black and near-white greys with one red accent.</p>'+
+    '<div class="syncrow">'+opt('mono')+opt('sky')+'</div>'+
+    '<p class="synchint">Monochrome is near-black and near-white greys with one red accent. Cloud blue is soft blues and navy.</p>'+
     '<p class="synchint">The choice stays on this device. It is a screen preference, not planner content, so it never syncs and never rides an export.</p>'+
     '<div class="mrow"><button class="pri" data-action="mclose" data-close="1">Done</button></div>';
 }
@@ -3000,7 +3002,7 @@ async function remindTick(){
   for(const r of due){
     if(!document.hidden) toast(r.title+' · '+r.body);
     if(!canNotify()||Notification.permission!=='granted') continue;
-    const opt={body:r.body,tag:'hs-'+r.id,icon:'icon-192.png',data:{id:r.id}};
+    const opt={body:r.body,tag:'hs-'+r.id,icon:'icon-192.png?v=3',data:{id:r.id}};
     try{
       const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
       if(reg) await reg.showNotification(r.title,opt); else new Notification(r.title,opt);

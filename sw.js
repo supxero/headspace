@@ -1,9 +1,9 @@
 /* Headspace day planner — offline cache.
    BUMP THIS VERSION whenever you upload a new index.html,
    otherwise phones keep serving the old copy from cache. */
-const CACHE = 'headspace-v58';
+const CACHE = 'headspace-v59';
 const FILES = ['./','./index.html','./manifest.webmanifest',
-               './icon-180.png?v=2','./icon-192.png?v=2','./icon-512.png?v=2','./icon-512-maskable.png?v=2'];
+               './icon-180.png?v=3','./icon-192.png?v=3','./icon-512.png?v=3','./icon-512-maskable.png?v=3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -41,7 +41,7 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data.json(); } catch (err) {}
   e.waitUntil(self.registration.showNotification(m.title || 'Headspace', {
-    body: m.body || '', tag: 'hs-' + (m.id || ''), icon: './icon-192.png?v=2', data: { id: m.id }
+    body: m.body || '', tag: 'hs-' + (m.id || ''), icon: './icon-192.png?v=3', data: { id: m.id }
   }));
 });
 self.addEventListener('notificationclick', e => {

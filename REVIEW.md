@@ -974,3 +974,7 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 - **Mouse:** pull on empty hours to make one, pull one to move it, pull its foot to change its length. Touch taps instead, since the same pull has to scroll there.
 - **Known limits.** Timed ones stay within one day. No guests, video links, other calendars or time zones. An app older than v58 carries appointments but cannot merge two different sets of them.
 - The sidebar button is 38px with a 24px icon, up from 27.
+
+## 27. Monochrome by default (2026-12-30)
+
+- A device that never chose a theme now gets Monochrome; a stored choice of either is kept. The manifest and the first paint are dark to match. The Monochrome mark (light grey, dark lines, red sun) is the official logo, so every icon file is drawn from the Monochrome set now, whatever theme is on; this replaces the note in Section 24.
