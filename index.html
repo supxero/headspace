@@ -74,6 +74,7 @@ try{
   --northfocus:#5F86A6; --northfocus-rgb:95,134,166;
   --grad:linear-gradient(135deg,#2F4156,#5F86A6);          /* text-safe */
   --gradf:linear-gradient(135deg,#2F4156,#5F86A6 55%,#8FB6D8); /* decorative */
+  --ev-teal:#3F8F8B; --ev-green:#5B8F4E; --ev-amber:#B07A1E; --ev-rose:#B5577A; --ev-violet:#7A66B5;
   --logobg:linear-gradient(135deg,#243A5E,#4A7296); --logoline:#EDF4FA; --logosun:#9CCBEA; /* the mark; the icon files are drawn from these */
   --ring1:#2F4156; --ring2:#5F86A6; --ring3:#8FB6D8;       /* the progress ring's stops */
   --r:14px; --r2:10px;
@@ -155,6 +156,7 @@ try{
   --northfocus:#40404A; --northfocus-rgb:64,64,74;
   --grad:linear-gradient(135deg,#E8443C,#E8443C);
   --gradf:linear-gradient(135deg,#E9E9EC,#E9E9EC);
+  --ev-teal:#63A8A4; --ev-green:#86AE78; --ev-amber:#C9A05A; --ev-rose:#C68AA3; --ev-violet:#A294CC;
   --logobg:linear-gradient(135deg,#E9E9EC,#E9E9EC); --logoline:#212126; --logosun:#E8443C;
   --ring1:#E8443C; --ring2:#E8443C; --ring3:#E8443C;
   --shadow:0 0 rgba(0,0,0,0);
@@ -463,7 +465,10 @@ select option{background:var(--pearl);color:var(--txt)}
 /* Jump to and its date read as one control */
 #boardnav .jl.jump{border-right:none;border-radius:9px 0 0 9px;margin-right:-8px}
 #boardnav .jl.jump+input{border-radius:0 9px 9px 0;border-color:var(--line)}
-#boardnav .stickybtn{margin-left:auto}
+/* its basis is the bare label, so the preview only ever takes room the row had spare */
+#boardnav .stickybtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:1 1 108px;min-width:0;max-width:max-content}
+#boardnav .stickyone{max-width:200px}
+#boardnav .stickybtn b{font-weight:inherit;flex:none}
 #boardnav .offnote~.stickybtn{margin-left:0}
 #boardnav input[type=date]{padding:6px 8px;font-size:13px;color-scheme:var(--oscheme)}
 .offnote{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin-left:auto}
@@ -639,6 +644,111 @@ select option{background:var(--pearl);color:var(--txt)}
 .dpadd input{flex:1;min-width:160px}
 .dplist{max-width:640px}
 
+/* the hours: one scroller, its day names pinned to the top and its times to the left */
+#cal.timed{flex-direction:column;overflow:hidden}
+.calbar .mtabs{margin-left:auto;background:var(--card);border:1px solid var(--line);padding:2px}
+.calbar .mtabs button{padding:6px 12px;font-size:13px}
+.calbar .mtabs button.on{background:var(--navy);color:var(--on)}
+.tgscroll{flex:1;min-height:280px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);outline-offset:-2px}
+.tg{--gut:56px;min-width:calc(var(--gut) + var(--n)*96px);user-select:none;-webkit-user-select:none}
+.tghead,.tgbody{display:grid;grid-template-columns:var(--gut) repeat(var(--n),minmax(0,1fr))}
+.tghead{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line2)}
+.tgcorner,.tggut{position:sticky;left:0;z-index:3;background:var(--card)}
+.tgday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-width:0;border-left:1px solid var(--line)}
+.tgdate{font-family:var(--fbx);font-size:12px;font-weight:600;color:var(--mut);padding:4px 8px;border-radius:8px;min-height:24px}
+.tgdate b{font-size:16px;color:var(--navy)}
+@media (hover:hover){ .tgdate:hover,.tgn:hover{background:rgba(var(--ink-rgb),.08)} }
+.tgday.today .tgdate,.tgday.today .tgdate b{color:var(--today)}
+.tgn{font-size:12px;color:var(--mut);padding:2px 8px;border-radius:8px;min-height:24px}
+.tgbody{position:relative;height:1344px}
+.tggut span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tgcol{position:relative;border-left:1px solid var(--line);cursor:pointer;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 55px,var(--line) 55px 56px)}
+.tgcol.today{background-color:rgba(var(--denim-rgb),.07)}
+.tgnow{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:var(--today);z-index:2;pointer-events:none}
+.tgnow::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--today)}
+.ev{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:hidden;text-align:left;z-index:1;
+  padding:4px 6px;border-radius:7px;border:1px solid var(--line2);border-left:3px solid var(--evc,var(--denim));color:var(--navy);
+  background:color-mix(in srgb,var(--evc,var(--denim)) 20%,var(--card))}
+.ev.short{flex-direction:row;align-items:center;gap:6px;padding:0 6px}
+.evt{font-size:12px;font-weight:600;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.ev.short .evt{white-space:nowrap;flex-shrink:0}
+.ev.short .evw{flex-shrink:9}
+.evw{font-size:12px;line-height:1.3;color:var(--txt);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.evtask{border-style:dashed;border-left-style:solid;border-left-color:var(--mut2);background:var(--card)}
+.evtask.done .evt{text-decoration:line-through;color:var(--mut)}
+.evh{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.ev.lift{z-index:3;box-shadow:var(--shadow);cursor:grabbing}
+.ev.ghost{pointer-events:none}
+@media (hover:none){ .evh{display:none} }
+/* the month's squares, and the picked day's list */
+/* one variable per colour; everything that shows an appointment reads --evc */
+.ec-teal{--evc:var(--ev-teal)}.ec-green{--evc:var(--ev-green)}.ec-amber{--evc:var(--ev-amber)}.ec-rose{--evc:var(--ev-rose)}.ec-violet{--evc:var(--ev-violet)}
+.repi{width:11px;height:11px;margin-right:4px;vertical-align:-1px;flex:none}
+.adev{max-width:calc(100% - 4px);width:calc(100% - 4px);min-height:24px;padding:2px 6px;border-radius:6px;border-left:3px solid var(--evc,var(--denim));font-size:12px;font-weight:600;color:var(--navy);
+  text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--evc,var(--denim)) 20%,var(--card))}
+.calist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 16px 4px}
+.lday{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lday:last-child{border-bottom:none}
+.lday .tgdate{text-align:left;align-self:start;padding:8px 0}.lday .tgdate b{font-size:13px}
+.lday .tgdate.now{color:var(--today)}
+.lday .aplist{margin:0}
+.calbar input[type=date]{padding:6px 8px;font-size:13px;color-scheme:var(--oscheme)}
+.cap{display:block;font-size:12px;line-height:1.3;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-left:3px solid var(--evc,var(--denim));padding-left:4px;min-width:0}
+.aplist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-width:640px}
+.apline{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px;border-radius:9px;border:1px solid var(--line);border-left:3px solid var(--evc,var(--denim));background:var(--panel);font-size:13px;color:var(--navy);min-width:0}
+.apline span{flex:none;color:var(--mut)}
+.apline span{min-width:150px}
+.apline i{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--mut)}
+.apline.istask{border-left-color:var(--mut2);border-style:dashed;border-left-style:solid}
+.apline.done b{text-decoration:line-through;color:var(--mut)}
+.apline b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+/* the form */
+.apf{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mut);flex:1 1 130px;min-width:0}
+.apf input,.apf textarea{width:100%;min-width:0;font-size:14px;color-scheme:var(--oscheme)}
+.apf textarea{resize:vertical;min-height:60px;background:var(--cloud);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;outline:none;color:var(--txt)}
+.apf textarea:focus{border-color:var(--denim);box-shadow:0 0 0 3px rgba(var(--denim-rgb),.24)}
+.aprow3{display:flex;flex-wrap:wrap;gap:0 12px}
+#apWhen.allday label[for=apS],#apWhen.allday label[for=apE],#apWhen:not(.allday) label[for=apD2]{display:none}
+.apck{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);margin:0 0 12px;min-height:28px;cursor:pointer}
+.apck input{color-scheme:var(--oscheme);width:18px;height:18px;padding:0;accent-color:var(--navy)}
+.apf select{width:100%}
+.evcs{display:flex;gap:6px;flex-wrap:wrap}
+.evc{width:28px;height:28px;border-radius:50%;background:var(--evc,var(--denim));border:3px solid var(--card);box-shadow:0 0 0 1px var(--line2)}
+.evc.on{box-shadow:0 0 0 2px var(--navy)}
+.rpbox{border:1px solid var(--line);border-radius:var(--r2);padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.rprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.rprow input[type=number]{width:72px}
+.rprow input{color-scheme:var(--oscheme)}
+.rpdates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:340px}
+.rpk{min-height:32px;min-width:32px;padding:4px 8px;border-radius:8px;font-size:13px;color:var(--txt);border:1px solid var(--line)}
+.rpdates .rpk{padding:0}
+.rpk.on{background:var(--navy);color:var(--on);border-color:var(--navy);font-weight:600}
+.modal .rpsay{margin:0;font-size:13px}.modal .synchint{margin:0 0 12px}.rpbox .synchint{margin:0}
+.apwhich{display:flex;flex-direction:column;gap:8px}
+.apwhich button{padding:12px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--navy);font-size:14px;font-weight:600;text-align:left}
+.aperr{color:var(--navy)!important;font-weight:600;margin:0!important}
+.aperr:empty{display:none}
+.apdel{margin-right:auto}
+/* a long form scrolls; its buttons do not */
+#apptModal .mrow{position:sticky;bottom:-24px;margin:12px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line)}
+.capmore{font-size:12px;color:var(--mut)}
+@media (max-width:900px){
+  .tgscroll{flex:none;height:68vh;height:68dvh}
+  .rpdates{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}
+  .rpbox{padding:8px}
+  .tg{--gut:52px}
+  .apf input,.apf textarea{font-size:16px;min-height:44px}
+  .calbar .mtabs{margin-left:0}
+  .calbar .mtabs button,.tgdate{min-height:44px;min-width:44px}
+  .tgn,.adev{min-height:44px}
+  .lday{grid-template-columns:1fr;gap:0}
+  .calbar input[type=date]{min-height:44px}
+  .cap{font-size:0;height:4px;border:none;border-radius:2px;background:var(--evc,var(--denim));padding:0}
+}
+@media (pointer:coarse){ .rpk,.adev,.apck,.evc,.calbar input[type=date],.rprow input,.rprow select,.lday .tgdate{min-height:44px} .evc{min-width:44px} .rpdates{gap:2px} .calbar .mtabs button,.tgdate,.tgn{min-height:44px;min-width:44px} .apline{min-height:44px} .apf input{min-height:44px} }
+
 /* notes: the list panel borrows the column surface; the editor page sits directly
    beside it, one continuous surface, and the READING measure is the text column
    inside the page (.notewrap), not the page's placement. Every size already exists
@@ -794,6 +904,10 @@ select option{background:var(--pearl);color:var(--txt)}
   box-shadow:var(--shadow);padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 #sticky.shut{padding-bottom:8px}
 #sticky.shut #stickyPad{display:none}
+/* shut, what was typed stays readable on the one line, cut with an ellipsis */
+.stickycap b{font-weight:inherit;flex:none}
+.stickyone{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--fb);font-size:13px;font-weight:400;color:var(--txt)}
+#sticky:not(.shut) .stickyone{display:none}
 .stickycap{display:flex;align-items:center;gap:8px;min-height:24px;font-family:var(--fbx);font-size:14px;font-weight:600;color:var(--navy);text-align:left;padding:0}
 #stickyPad{width:100%;height:92px;resize:none;border:none;background:transparent;box-shadow:none;
   border-radius:0;padding:0;font-size:13px;line-height:1.5;color:var(--txt);outline:none;overflow-y:auto}
@@ -1012,7 +1126,7 @@ select option{background:var(--pearl);color:var(--txt)}
    The state is device chrome: `agora_dayplanner_rail`, its own key, never in `state`,
    never synced, applied by the head boot script before first paint. */
 #railcollapse,#railshow{display:none}
-#railshow{position:fixed;top:14px;left:12px;z-index:60;width:34px;height:34px;
+#railshow{position:fixed;top:12px;left:10px;z-index:60;width:40px;height:40px;
   align-items:center;justify-content:center;border-radius:10px;color:var(--mut);
   border:1px solid var(--line2);background:var(--card);box-shadow:0 2px 6px rgba(var(--shd-rgb),.16)}
 @media (hover:hover){
@@ -1022,7 +1136,8 @@ select option{background:var(--pearl);color:var(--txt)}
 #railshow:active,#railcollapse:active{transform:scale(.94)}
 @media (min-width:901px){
   #railcollapse{display:inline-flex;align-items:center;justify-content:center;flex:none;
-    width:27px;height:27px;border-radius:8px;color:var(--mut);border:1px solid transparent}
+    width:38px;height:38px;border-radius:9px;color:var(--mut);border:1px solid transparent}
+  #railcollapse svg,#railshow svg{width:24px;height:24px}
   /* ONE column, not a zero-width first one. #rail leaves the flow entirely when it is
      hidden, so a two-column template would drop #main into the empty first column and
      give the board no width at all. */
@@ -1251,8 +1366,11 @@ select option{background:var(--pearl);color:var(--txt)}
 .backlog .colhead .d1{align-items:center}
 .cell.today{box-shadow:inset 0 0 0 1px var(--today)}
 .fldtog{padding:0}
-#notes.notools .ntools{display:none}
-#notes.notools .notemeta{border-bottom:1px solid var(--line);margin-bottom:12px}
+/* the bar folds the way every other panel here does: an arrow at its start. Folded, the
+   arrow and its name are the whole row */
+.ntfold{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#notes:not(.notools) .ntfold span{display:none}
+#notes.notools .ntools>:not(.ntfold){display:none}
 .backlog .colhead .dow{flex:1;min-width:0;overflow-wrap:anywhere}
 @media (hover:hover) and (pointer:fine){ .renamebtn{display:none} }
 @media (pointer:fine){
@@ -1365,7 +1483,7 @@ select option{background:var(--pearl);color:var(--txt)}
          sticky CSS block). renderSticky only shows, places and, while the pad is
          not focused, refreshes it. -->
     <div id="sticky" style="display:none" data-pos="dock">
-      <button class="stickycap" data-action="sticky-toggle" aria-expanded="true" aria-controls="stickyPad"><svg class="chev open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>Sticky note</button>
+      <button class="stickycap" data-action="sticky-toggle" aria-expanded="true" aria-controls="stickyPad"><svg class="chev open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><b>Sticky note</b><span class="stickyone"></span></button>
       <textarea id="stickyPad" aria-label="Sticky note" placeholder="Anything to keep at hand. It follows you to every device."></textarea>
     </div>
   </main>
@@ -1424,6 +1542,8 @@ function fresh(){
     /* times: the clock time of a task, {id:{t:'15:00',at}}, '' for taken off. Beside the
        tasks and not on them, for the same reason as repeats. */
     times:{},
+    /* appts: appointments, {id:{t,d,s,e,n,on,at}}. See the appointments block. */
+    appts:{},
     /* notes: title and body. The body is ONE string on the dn axis: plain text, or
        a small sanitized HTML subset once formatting is used (see the rich engine by
        renderNotes). pinned:true rides pos; pg ('ruled'|'dot') rides up with the title.
@@ -1617,6 +1737,7 @@ function stampLegacy(s){
   if(!s.week.hist||typeof s.week.hist!=='object') s.week.hist={};
   if(!s.repeats||typeof s.repeats!=='object'||Array.isArray(s.repeats)) s.repeats={};
   if(!s.times||typeof s.times!=='object'||Array.isArray(s.times)) s.times={};
+  if(!s.appts||typeof s.appts!=='object'||Array.isArray(s.appts)) s.appts={};
   if(!Array.isArray(s.notes)) s.notes=[];
   if(!Array.isArray(s.folders)) s.folders=[];
   if(!s.sticky||typeof s.sticky!=='object'||typeof s.sticky.text!=='string') s.sticky={text:'',at:0};
@@ -1742,6 +1863,8 @@ function stateSig(s){
   Object.keys(rp).sort().forEach(id=>out.push('rp '+id+' '+JSON.stringify(repNorm(rp[id]))));
   const tm=(s&&s.times)||{};
   Object.keys(tm).sort().forEach(id=>out.push('tm '+id+' '+JSON.stringify(timeNorm(tm[id]))));
+  const ap=(s&&s.appts)||{};
+  Object.keys(ap).sort().forEach(id=>out.push('ap '+id+' '+JSON.stringify(apptNorm(ap[id]))));
   const tb=(s&&s.tomb)||{};
   Object.keys(tb).sort().forEach(id=>out.push('gone '+id+' '+tb[id]));
   const bn=(s&&s.bin)||{};
@@ -1800,7 +1923,7 @@ function mergeBins(x,y,tomb,alive){
    carried through untouched by carryUnknown(), so a key added to state in future cannot be
    silently dropped the first time two devices merge. A test asserts this list still matches
    fresh(), so adding a key to the canonical shape forces a deliberate choice here. */
-const MERGED_KEYS=['ver','days','carry','focus','floats','habits','week','repeats','times','notes','folders','sticky','settings','tomb','bin'];
+const MERGED_KEYS=['ver','days','carry','focus','floats','habits','week','repeats','times','appts','notes','folders','sticky','settings','tomb','bin'];
 /* the weekly list's closed weeks: plain records, unioned by week then by id, the newer
    `at` winning a shared id. Two devices archiving the same finished item converge. */
 function mergeHist(x,y){
@@ -1822,6 +1945,37 @@ function mergeHist(x,y){
    would switch it back on. */
 const repNorm=r=>({title:String((r&&r.title)||''),on:!!(r&&r.on),at:+(r&&r.at)||0});
 const timeNorm=r=>({t:/^([01]\d|2[0-3]):[0-5]\d$/.test(r&&r.t)?r.t:'',at:+(r&&r.at)||0});
+/* one spelling for every appointment, whatever wrote it: absent, never empty, in one order,
+   so two devices holding the same thing hold the same string */
+const DAY_RE=/^\d{4}-\d\d-\d\d$/, CLOCK_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
+function repNormal(r){
+  if(!r||!['day','week','month','year'].includes(r.f)) return null;
+  const nums=(x,a,b)=>[...new Set(arr(x).map(Number))].filter(n=>n>=a&&n<=b&&n%1===0).sort((p,q)=>p-q);
+  const o={f:r.f,n:Math.max(1,Math.min(99,Math.floor(+r.n)||1))};
+  if(o.f==='week'){ o.wd=nums(r.wd,0,6); if(!o.wd.length) return null }
+  if(o.f==='month'){
+    const mk=nums(r.mk,-1,5).filter(n=>n);
+    if(mk.length&&+r.mw>=0&&+r.mw<7){ o.mk=mk.filter(n=>n>0).concat(mk.includes(-1)?[-1]:[]); o.mw=+r.mw }
+    else{ o.md=nums(r.md,1,31); if(!o.md.length) return null }
+  }
+  if(DAY_RE.test(r.u)) o.u=r.u;
+  if(+r.c>0) o.c=Math.min(730,Math.floor(+r.c));
+  return o;
+}
+function apptNorm(r){
+  const o=r||{}, a={}, words=(k,n)=>{ const s=String(o[k]||'').slice(0,n); if(s) a[k]=s };
+  if(DAY_RE.test(o.d)&&(o.ad||(CLOCK_RE.test(o.s)&&CLOCK_RE.test(o.e)))){
+    words('t',200); a.d=o.d;
+    if(o.ad){ a.ad=true; if(DAY_RE.test(o.d2)&&o.d2>o.d) a.d2=o.d2 } else{ a.s=o.s; a.e=o.e }
+    words('p',200); words('n',2000); words('c',12);
+    if(o.al==='none'||(o.al!=null&&o.al!==''&&+o.al>=0)) a.al=String(o.al);
+    const rep=repNormal(o.r); if(rep) a.r=rep;
+    if(o.on) a.on=true;
+  }
+  if(o.sk&&!a.on) a.sk=true;
+  a.at=+o.at||0;
+  return a;
+}
 function mergeDated(x,y,norm){
   const out={};
   [x||{},y||{}].forEach(src=>Object.keys(src).forEach(id=>{
@@ -1919,6 +2073,7 @@ function rebuild(keep,tomb,mine,theirs){
   };
   out.repeats=mergeDated(mine.repeats,theirs.repeats,repNorm);
   out.times=mergeDated(mine.times,theirs.times,timeNorm);
+  out.appts=mergeDated(mine.appts,theirs.appts,apptNorm);
   out.folders=Object.keys(keep.folder).map(id=>keep.folder[id]).sort(byOrd)
     .map(x=>({id:x.id,name:x.name,up:x.up,dn:x.dn,pos:x.pos}));
   out.notes=Object.keys(keep.note).map(id=>keep.note[id]).sort(byOrd)
@@ -2157,7 +2312,7 @@ function emptyPlanner(s){
   const days=s.days||{};
   const noDays=Object.keys(days).every(d=>ZONES.every(z=>!((days[d]||{})[z]||[]).length));
   return noDays&&!(s.carry||[]).length&&!(s.focus||[]).length&&!(s.notes||[]).length&&
-    !(s.folders||[]).length&&!((s.sticky&&s.sticky.text)||'')&&
+    !(s.folders||[]).length&&!((s.sticky&&s.sticky.text)||'')&&!Object.keys(s.appts||{}).some(id=>s.appts[id].on)&&
     (s.floats||[]).every(f=>!(f.tasks||[]).length);
 }
 function swapState(next){
@@ -2454,6 +2609,9 @@ function stickyOpen(){
   if(c==='on'||c==='off') return c==='on';
   return !!(state.sticky&&state.sticky.text)||document.activeElement===$('#stickyPad');
 }
+/* the note on one line, for wherever it is drawn shut. Display only: the text keeps its
+   own line breaks. Cut long before a huge paste could weigh on every render */
+const stickyLine=()=>((state.sticky&&state.sticky.text)||'').slice(0,400).replace(/\s+/g,' ').trim();
 const noteToolsOn=()=>chromeGet().tools!=='off';
 const folderShut=fid=>arr(chromeGet().shut).includes(fid);
 function folderShutSet(fid,shut){
@@ -2720,6 +2878,7 @@ function undoKey(s){
     Object.keys(mk[w][id]||{}).sort().forEach(d=>{ if(mk[w][id][d]>0) out.push([w,id,d]) })));
   Object.keys(s.repeats||{}).sort().forEach(id=>{ if(s.repeats[id].on) out.push(['rep',id]) });
   Object.keys(s.times||{}).sort().forEach(id=>{ const t=timeNorm(s.times[id]).t; if(t) out.push(['tm',id,t]) });
+  Object.keys(s.appts||{}).sort().forEach(id=>{ const a=apptNorm(s.appts[id]); if(a.on) out.push(['ap',id,Object.assign(a,{at:0})]); else if(a.sk) out.push(['sk',id]) });
   return JSON.stringify(out);
 }
 function undoTrack(before,when){
@@ -2767,6 +2926,7 @@ function treeBack(old){
   s.habits.marks=marksBack(old.habits.marks,state.habits.marks);
   s.repeats=datedBack(old.repeats,state.repeats,repNorm,v=>({title:v.title,on:false}));
   s.times=datedBack(old.times,state.times,timeNorm,()=>({t:''}));
+  s.appts=datedBack(old.appts,state.appts,apptNorm,v=>{ const o=Object.assign({},v); delete o.on; delete o.sk; return o });
   s.week.hist=state.week.hist;
   return s;
 }
@@ -2817,6 +2977,14 @@ function remindList(){
         body:timeSay(c)+(lead?', in '+(lead===60?'an hour':lead+' minutes'):'')});
     }));
   }
+  /* one all day counts from nine in the morning */
+  const ago=n=>n>=10080?'in a week':n>=1440?'tomorrow':n===60?'in an hour':'in '+n+' minutes';
+  apptsIn(today(),plus(14)).forEach(a=>{
+    if(a.d<today()||a.al==='none') return;
+    const n=a.al==null?lead:+a.al, c=a.ad?'09:00':a.s;
+    out.push({id:a.id,at:a.d+'T'+c+(n===lead?'':'-'+n),due:new Date(a.d+'T'+c+':00').getTime()-n*6e4,title:a.t,
+      body:(a.ad?'All day':timeSay(a.s))+(n?', '+ago(n):'')+(a.p?' · '+a.p.slice(0,80):'')});
+  });
   return out.sort((a,b)=>a.due-b.due);
 }
 /* due in the last quarter of an hour and not rung yet: older than that is not news */
@@ -2879,7 +3047,7 @@ async function remindSend(){
 function remindBody(){
   const r=remindGet(), no=!canNotify(), blocked=!no&&Notification.permission==='denied', ios=isIOS()&&no;
   return '<h3>Reminders</h3>'+
-    '<p>Give a task a time and Headspace tells you when it is due. Type it at the end, like <b>Call Ernest 3pm</b>, or open a task and set it there.</p>'+
+    '<p>Give a task a time and Headspace tells you when it is due. Type it at the end, like <b>Call Ernest 3pm</b>, or open a task and set it there. Appointments in the Calendar ring too.</p>'+
     (ios?'<p class="synchint">On an iPhone, first add Headspace to your home screen: press Share, then Add to Home Screen, and open it from there.</p>'
       :no?'<p class="synchint">This browser cannot show notifications.</p>'
       :blocked?'<p class="synchint">Notifications are blocked for this site. Allow them in the browser settings, then come back here.</p>':'')+
@@ -2888,7 +3056,7 @@ function remindBody(){
         .map(o=>'<option value="'+o[0]+'"'+(o[0]===r.lead?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>':'')+
     (PUSH_ON&&r.on&&!no&&!blocked?'<p id="remindStat" role="status">'+pushText()+'</p>':'')+
     '<p class="synchint">'+(PUSH_ON
-      ?'It works with Headspace closed too. For that, the titles and times of your timed tasks for the next two weeks are kept on the Headspace server until they are sent.'
+      ?'It works with Headspace closed too. For that, the titles and times of your timed tasks and appointments for the next two weeks are kept on the Headspace server until they are sent.'
       :'It works while Headspace is open, also in a background tab.')+' This is set on each device.</p>'+
     '<div class="mrow">'+(no||blocked?'':'<button data-action="remind-toggle" aria-pressed="'+r.on+'">'+(r.on?'Turn off':'Turn on')+'</button>')+
     '<button class="pri" data-action="mclose" data-close="1">Done</button></div>';
@@ -2965,7 +3133,7 @@ function copyList(){
 }
 function copyKeep(why){
   let n=0; eachItem(state,k=>{ if(k!=='float') n++ });
-  if(!n&&!(state.sticky&&state.sticky.text)) return false;    /* nothing worth keeping */
+  if(!n&&!(state.sticky&&state.sticky.text)&&!Object.keys(state.appts).some(id=>apptRaw(id).on)) return false;    /* nothing worth keeping */
   const data=JSON.stringify(state);
   let days=0, events=0, room=COPY_ROOM;
   const list=[{at:Date.now(),why:why,data:data}].concat(copyList()).filter(c=>
@@ -3014,7 +3182,7 @@ function copyAsk(at){
   const m=$('#copyModal'), c=copyAll().find(x=>x.at===at); if(!m||!c) return;
   m.innerHTML='<h3>Go back to this copy?</h3>'+
     '<p><b>'+copyName(c)+'</b>, holding '+c.holds+'. Your planner goes back to how it was then'+
-    (sync.key?', here and on your other synced devices':'')+'. Tasks and notes added since move to the Bin. '+
+    (sync.key?', here and on your other synced devices':'')+'. Tasks and notes added since move to the Bin, and appointments go back to how they were. '+
     'The planner you have now is kept as a backup first.</p>'+
     '<div class="mrow"><button data-action="backups">Keep what I have</button>'+
     '<button class="pri" data-action="copy-yes" data-at="'+at+'">Go back</button></div>';
@@ -3076,8 +3244,10 @@ function binCapture(gone,alive,t){
     state.bin[id]=e;
   });
 }
+const apptBin=()=>Object.keys(state.appts).filter(id=>!apptSplit(id)).map(id=>({id:'appt:'+id,a:apptRaw(id)}))
+  .filter(x=>!x.a.on&&x.a.d&&Date.now()-x.a.at<BIN_KEEP).map(x=>({id:x.id,e:{k:'appt',at:x.a.at,body:{title:x.a.t},a:x.a}}));
 function binList(){
-  return Object.keys(state.bin).map(id=>({id:id,e:state.bin[id]}))
+  return Object.keys(state.bin).map(id=>({id:id,e:state.bin[id]})).concat(apptBin())
     .filter(x=>!x.e.purged).sort((a,b)=>b.e.at-a.e.at);
 }
 function paintBin(){
@@ -3086,6 +3256,7 @@ function paintBin(){
   b.textContent=n?'Bin · '+n:'Bin';
 }
 function restoreBin(id){
+  if(/^appt:/.test(id)){ const k=id.slice(5), a=apptRaw(k); if(a.on||!a.d) return; apptSet(k,a); save(); render(); toast('Restored to the Calendar'); refreshBinModal(); return }
   const e=state.bin[id]; if(!e||e.purged) return;
   delete state.bin[id];
   const b=JSON.parse(JSON.stringify(e.body)); let dest='';
@@ -3137,12 +3308,14 @@ function restoreBin(id){
   refreshBinModal();
 }
 function purgeBin(id){
+  if(/^appt:/.test(id)){ state.appts[id.slice(5)]={at:Date.now()}; save(); render(); refreshBinModal(); toast('Gone for good'); return }
   const e=state.bin[id]; if(!e||e.purged) return;
   state.bin[id]={at:e.at,purged:Date.now()};   /* keep a marker so the purge syncs, drop the body */
   save(); render(); refreshBinModal();
   toast('Gone for good');
 }
 function emptyBinNow(){
+  apptBin().forEach(x=>{ state.appts[x.id.slice(5)]={at:Date.now()} });
   Object.keys(state.bin).forEach(id=>{
     const e=state.bin[id];
     if(!e.purged) state.bin[id]={at:e.at,purged:Date.now()};
@@ -3156,6 +3329,7 @@ function binWhere(e){
     const n=arr(e.body.tasks).length;
     return 'Free Floating'+(n?', holding '+n+(n===1?' task':' tasks'):'');
   }
+  if(e.k==='appt') return 'the Calendar, '+daySay(e.a.d)+(e.a.r?', repeating':'');
   if(e.k==='focus') return 'True north';
   if(e.k==='habit') return 'the Habits panel';
   if(e.k==='wtask') return 'the This week list';
@@ -3390,6 +3564,13 @@ function findHits(raw){
     ZONES.forEach(z=>arr(state.days[d][z]).forEach(t=>task(t,name+' · '+ZL[z],Math.abs(dd))));
   });
   state.floats.forEach(f=>f.tasks.forEach(t=>task(t,'Free Floating · '+f.name,8)));
+  Object.keys(state.appts).forEach(id=>{
+    let a=apptOf(id); if(!a||!(has(a.t)||has(a.n)||has(a.p))) return;
+    if(a.r&&!a.pid){ const d=repDays(a,today(),1,800)[0]||repDays(a,a.d,1)[0]; if(!d) return; a=apptOf(id+'~'+d)||apptAt(id,a,d) }
+    const dd=dayDiff(today(),a.d);
+    out.push({kind:'appt',id:a.id,title:a.t,sub:a.p||'',done:(a.d2||a.d)<today(),far:Math.abs(dd),
+      where:(dd===0?'Today':dd===1?'Tomorrow':daySay(a.d))+(a.ad?'':' · '+timeSay(a.s))});
+  });
   arr(state.notes).forEach(n=>{
     if(has(n.title)||has(noteText(n))) out.push({kind:'note',id:n.id,title:noteLabel(n),sub:'',where:'Note',done:false,far:9});
   });
@@ -3420,7 +3601,7 @@ function findOpen(kind,id){
     if(noteFolderOf(n)) folderShutSet(noteFolderOf(n),false);
     sel='.noterow.on';
   }else{
-    const f=findTask(id); if(!f) return;
+    const f=findTask(id); if(!f) return apptGo(id);     /* a reminder names no kind */
     if(f.from.kind==='day'){ s.view='board'; s.floatMode=false; showDay(f.from.date) }
     else if(f.from.kind==='float'){ s.view='board'; s.floatMode=true }
     else s.trayOpen=true;
@@ -3533,7 +3714,7 @@ function showDay(date){
 function renderNav(){
   if(state.settings.view!=='board'){$('#boardnav').innerHTML='';$('#strip').innerHTML='';return}
   /* the sticky's way back when it is shut. Wide only: under 900px it is a bar in the flow */
-  const sb=wideLayout()&&!stickyOpen()?'<button class="nbtn stickybtn" data-action="sticky-toggle">Sticky note</button>':'';
+  const sb=wideLayout()&&!stickyOpen()?'<button class="nbtn stickybtn" data-action="sticky-toggle"><b>Sticky note</b>'+(stickyLine()?'<span class="stickyone">'+esc(stickyLine())+'</span>':'')+'</button>':'';
   if(state.settings.floatMode){
     $('#boardnav').innerHTML='<button class="nbtn" data-action="floattoggle">‹ Back to dates</button>'+
       '<button class="nbtn" data-action="float-new">+ Tab</button>'+
@@ -4480,7 +4661,10 @@ function noteToolsHtml(cur){
   const av=noteStepsAvail();
   const st=(cmd,label,name,on)=>'<button class="ntb stepb" data-action="note-step" data-cmd="'+cmd+
     '" aria-label="'+name+'" title="'+name+'"'+(on?'':' disabled')+'>'+label+'</button>';
+  const open=noteToolsOn();
   return '<div class="ntools" id="noteTools">'+
+    '<button class="ntb ntfold" data-action="note-tools" aria-expanded="'+(open?'true':'false')+
+    '" aria-label="Formatting" title="'+(open?'Hide':'Show')+' formatting">'+CHEV(open)+'<span>Formatting</span></button>'+
     st('undo',UNDO_I,'Undo',av.undo)+st('redo',REDO_I,'Redo',av.redo)+
     '<span class="ntsep" aria-hidden="true"></span>'+
     b('bold','<b>B</b>','Bold')+b('italic','<i>I</i>','Italic')+
@@ -4536,8 +4720,6 @@ function renderNotes(){
         ?'<button class="nact" data-action="note-movemenu" data-id="'+cur.id+'">Move</button>':'')+
       '<button class="nact'+(cur.pinned?' on':'')+'" data-action="note-pin" data-id="'+cur.id+
       '" aria-pressed="'+(cur.pinned?'true':'false')+'">'+(cur.pinned?'Unpin':'Pin')+'</button>'+
-      '<button class="nact" data-action="note-tools" aria-controls="noteTools" aria-pressed="'+
-      (noteToolsOn()?'true':'false')+'">Tools</button>'+
       '<button class="nact" data-action="note-del" data-id="'+cur.id+'">Delete</button></div>'+
       noteToolsHtml(cur)+
       '<div id="noteBody" contenteditable="true" tabindex="0" role="textbox" aria-multiline="true"'+
@@ -4554,23 +4736,479 @@ function renderNotes(){
   noteToolState();
 }
 
+/* ================= appointments =================
+   state.appts: {id:{t:title,d:day,s:'09:00',e:'10:00',...,on,at}}. An appointment is an hour
+   of a day and not a thing to finish, so it is no task: no tick, no zone, and it never rolls
+   into the tray. Merged like times and repeats, the later word per id winning.
+     ad all day, d2 its last day    p place    n details    c colour
+     al its own reminder: 'none' or minutes before; absent follows the Reminders panel
+     r  repeats: {f:day|week|month|year, n:every how many, wd:[weekdays], md:[dates of the month],
+        mk:[1..5,-1] with mw:weekday, u:last day, c:the number of times asked for}
+   A REPEAT IS ONE ENTRY. A single day of it that was changed or taken off is an entry of its
+   own under 'id~day', so two devices changing two different days never compete: on, it stands
+   in for that day; sk, that day is skipped; neither, the day is as the series says.
+   A deleted one keeps its words for the Bin with on absent. An end of 00:00 is the midnight
+   that closes the day. */
+const HOUR_PX=56, DAY_MIN=1440, REP_MAX=730;
+const minOf=t=>+t.slice(0,2)*60+ +t.slice(3);
+const minSay=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const endOf=a=>a.e==='00:00'?DAY_MIN:minOf(a.e);
+const dow=d=>new Date(d+'T12:00:00').getDay();
+const dayNo=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))/864e5;
+const noDay=n=>new Date(n*864e5).toISOString().slice(0,10);
+const monthLen=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const daySay=d=>{ const x=new Date(d+'T12:00:00'); return DOW[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()].slice(0,3)+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear()) };
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const apptSpan=a=>a.ad?'All day'+(a.d2?', '+daySay(a.d)+' to '+daySay(a.d2):''):timeSay(a.s)+' to '+timeSay(a.e);
+const EVC=[['','Blue'],['teal','Teal'],['green','Green'],['amber','Amber'],['rose','Rose'],['violet','Violet']];
+const evC=c=>EVC.some(x=>x[0]===c)?c:'';
+/* does a series fall on this day? A date a short month does not have means its last day */
+function repHit(a,d){
+  const r=a.r; if(d<a.d||(r.u&&d>r.u)) return false;
+  const gap=dayNo(d)-dayNo(a.d);
+  if(r.f==='day') return gap%r.n===0;
+  if(r.f==='week') return r.wd.includes(dow(d))&&Math.floor((gap+dow(a.d))/7)%r.n===0;
+  const y=+d.slice(0,4), m=+d.slice(5,7), n=+d.slice(8), len=monthLen(y,m), gm=(y-+a.d.slice(0,4))*12+m-+a.d.slice(5,7);
+  if(r.f==='year') return gm%(12*r.n)===0&&n===Math.min(+a.d.slice(8),len);
+  if(gm%r.n) return false;
+  if(r.mk) return dow(d)===r.mw&&r.mk.some(k=>k===-1?n+7>len:Math.ceil(n/7)===k);
+  return r.md.some(x=>Math.min(x,len)===n);
+}
+/* the days of a series from one day on: at most `max` of them, looking `span` days ahead */
+function repDays(a,from,max,span){
+  const out=[]; let i=dayNo(from>a.d?from:a.d);
+  for(const end=i+(span||3700);i<end&&out.length<max;i++){
+    const d=noDay(i); if(a.r.u&&d>a.r.u) break;
+    if(repHit(a,d)) out.push(d);
+  }
+  return out;
+}
+const apptRaw=id=>apptNorm(state.appts[id]);
+const apptSplit=id=>{ const i=String(id).indexOf('~'); return i<0?null:{pid:id.slice(0,i),day:id.slice(i+1)} };
+/* a series seen on one of its days */
+function apptAt(id,a,day){
+  return Object.assign({},a,{id:id+'~'+day,pid:id,day:day,d:day},a.d2?{d2:plus(dayDiff(a.d,a.d2),day)}:null);
+}
+/* one by its id, a day of a series by 'id~day'; null when there is none */
+function apptOf(id){
+  const a=apptRaw(id), k=apptSplit(id);
+  if(!k) return a.on?Object.assign({id:id},a):null;
+  const p=apptRaw(k.pid); if(!p.on||!p.r||!/^\d{4}-\d\d-\d\d$/.test(k.day)||!repHit(p,k.day)) return null;
+  return a.on?Object.assign({id:id,pid:k.pid,day:k.day,own:true},a):a.sk?null:apptAt(k.pid,p,k.day);
+}
+/* everything touching these days, soonest first, all day ones at the head of their day */
+function apptsIn(from,to){
+  const out=[], fits=a=>a.d<=to&&(a.d2||a.d)>=from;
+  Object.keys(state.appts).forEach(id=>{
+    const a=apptRaw(id); if(!a.on) return;
+    if(apptSplit(id)){ const o=apptOf(id); if(o&&fits(o)) out.push(o); return }
+    if(!a.r){ if(fits(a)) out.push(Object.assign({id:id},a)); return }
+    const back=a.d2?plus(-dayDiff(a.d,a.d2),from):from;
+    repDays(a,back,400,dayDiff(back>a.d?back:a.d,to)+1).forEach(d=>{
+      const x=apptRaw(id+'~'+d); if(!x.on&&!x.sk) out.push(apptAt(id,a,d));
+    });
+  });
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.ad?1:0)-(a.ad?1:0)||(a.ad?0:minOf(a.s)-minOf(b.s))||(a.id<b.id?-1:1));
+}
+const apptsOn=d=>apptsIn(d,d);
+function apptSet(id,v){ state.appts[id]=apptNorm(Object.assign({},v,{on:true,at:Date.now()})) }
+function apptGone(id,skip){
+  const a=apptRaw(id);
+  state.appts[id]=apptNorm(skip?{sk:true,at:Date.now()}:Object.assign(a,{on:false,at:Date.now()}));
+}
+/* the words of an appointment, without what ties it to a series */
+function apptBody(a,keep){
+  const o={}; ['t','ad','d','d2','s','e','p','n','c','al'].forEach(k=>{ if(a[k]) o[k]=a[k] });
+  if(keep&&a.r) o.r=a.r; return o;
+}
+/* start on a day the pattern really falls on, and turn "10 times" into a last day */
+function repFit(v){
+  if(!v.r) return v;
+  const r=v.r=Object.assign({},v.r), len=v.d2?dayDiff(v.d,v.d2):0;
+  if(r.c) r.u='';
+  const first=repDays(v,v.d,1)[0]; if(!first) return null;
+  v.d=first; if(len) v.d2=plus(len,first);
+  if(r.c) r.u=repDays(v,v.d,r.c).pop();
+  return v;
+}
+/* WRITE A CHANGE. `scope` is what was answered: one, next (this and following) or all */
+function apptPut(id,v,scope,ruled){
+  const k=id&&apptSplit(id), was=id&&apptOf(id);
+  if(!k||!was||was.own){ v=repFit(v); if(!v) return false;
+    const to=id||uid(); if(k) delete v.r; apptSet(to,v); return to }
+  const p=apptRaw(k.pid);
+  if(scope==='one'){ delete v.r; apptSet(id,v); return id }
+  if(scope==='next'&&k.day>repDays(p,p.d,1)[0]){
+    if(v.r&&v.r.c&&!ruled){ v.r=Object.assign({},v.r); delete v.r.c }
+    v=repFit(repTurn(v,k.day,ruled)); if(!v) return false;
+    apptSet(k.pid,Object.assign(apptBody(p),{r:Object.assign({},p.r,{u:plus(-1,k.day),c:0})}));
+    const to=uid(); apptSet(to,v); return v.r?to+'~'+v.d:to;
+  }
+  const by=dayDiff(k.day,v.d), len=v.d2?dayDiff(v.d,v.d2):0;
+  v=repTurn(v,k.day,ruled);
+  if(v.r){ v.d=plus(by,p.d); if(len) v.d2=plus(len,v.d) }
+  if(v.r&&v.r.c&&!ruled) delete v.r.c;
+  v=repFit(v); if(!v) return false;
+  apptSet(k.pid,v); return v.r?k.pid+'~'+v.d:k.pid;
+}
+/* a series pulled to another day takes its pattern along */
+function repTurn(v,day,ruled){
+  const by=dayDiff(day,v.d); if(!v.r||ruled||!by) return v;
+  const r=v.r=Object.assign({},v.r);
+  if(r.f==='week') r.wd=r.wd.map(w=>((w+by)%7+7)%7).sort();
+  if(r.f==='month'&&r.md&&r.md.length===1) r.md=[+v.d.slice(8)];
+  if(r.f==='month'&&r.mk&&r.mk.length===1){ r.mw=dow(v.d); r.mk=[Math.ceil(+v.d.slice(8)/7)] }
+  if(r.u&&by>0) r.u=plus(by,r.u);
+  return v;
+}
+function apptCut(id,scope){
+  const k=apptSplit(id), a=apptOf(id); if(!a) return;
+  const keys=!k?[id]:scope==='one'?[id]:[k.pid], old={}; keys.forEach(x=>{ old[x]=state.appts[x]});
+  if(!k) apptGone(id);
+  else if(scope==='one') apptGone(id,true);
+  else{ const p=apptRaw(k.pid);
+    if(scope==='next'&&k.day>repDays(p,p.d,1)[0]) apptSet(k.pid,Object.assign(apptBody(p),{r:Object.assign({},p.r,{u:plus(-1,k.day),c:0})}));
+    else apptGone(k.pid) }
+  toast(k&&scope!=='one'?'Appointments deleted':'Appointment deleted',()=>{
+    keys.forEach(x=>{ state.appts[x]=old[x]?Object.assign({},old[x],{at:Date.now()}):{at:Date.now()} }) });
+}
+/* the rule in words */
+function repSay(a){
+  const r=a.r; if(!r) return '';
+  const list=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1], many=u=>r.n===1?'Every '+u:r.n===2?'Every other '+u:'Every '+r.n+' '+u+'s';
+  let s=many(r.f);
+  if(r.f==='week') s=r.n===1&&r.wd.join()==='1,2,3,4,5'?'Every weekday':s+' on '+list(r.wd.map(w=>DOW[w]));
+  if(r.f==='month'){
+    const on=r.mk?list(r.mk.map(k=>k===-1?'last':nth(k)))+' '+DOW[r.mw]:list(r.md.map(x=>x===31?'last day':nth(x)));
+    const c=(r.mk||r.md).length;
+    s=(r.n===1&&c===2?'Twice a month':many('month'))+' on the '+on;
+  }
+  if(r.f==='year') s+=' on '+(+a.d.slice(8))+' '+MON[+a.d.slice(5,7)-1];
+  return s+(r.c?', '+r.c+' times':r.u?', until '+daySay(r.u):'');
+}
+/* which way this screen shows the calendar: a device choice, like the sticky */
+function calMode(){
+  const c=chromeGet().cal;
+  return ['day','week','month','list'].includes(c)?c:wideLayout()?'week':'day';
+}
+const calDay=()=>ui.calDay||today();
+function calDays(){
+  const d=calDay(); if(calMode()==='day') return [d];
+  if(calMode()==='list') return Array.from({length:30},(_,i)=>plus(i,d));
+  const a=plus(-new Date(d+'T12:00:00').getDay(),d);
+  return [0,1,2,3,4,5,6].map(i=>plus(i,a));
+}
+/* a day's appointments and timed tasks, each with a lane of its own when they overlap */
+function calItems(d,appts){
+  const out=(appts||apptsOn(d)).filter(a=>!a.ad&&a.d===d).map(a=>({kind:'appt',id:a.id,title:a.t,c:a.c,rep:!!a.pid,where:a.p,s:minOf(a.s),e:endOf(a),say:apptSpan(a)}));
+  const x=dayRead(d);
+  ZONES.forEach(z=>x[z].forEach(t=>{ const c=timeOf(t.id);
+    if(c) out.push({kind:'task',id:t.id,title:t.title,done:!!t.done,s:minOf(c),e:Math.min(DAY_MIN,minOf(c)+30),say:timeSay(c)}) }));
+  out.sort((a,b)=>a.s-b.s||b.e-a.e||(a.id<b.id?-1:1));
+  let run=[], end=-1;
+  const close=()=>{ const n=Math.max(1,...run.map(r=>r.lane+1)); run.forEach(r=>{ r.of=n }); run=[] };
+  out.forEach(r=>{
+    r.e2=Math.max(r.e,r.s+30);                   /* as tall as it is drawn */
+    if(r.s>=end){ close(); end=-1 }
+    let l=0; while(run.some(o=>o.lane===l&&o.e2>r.s)) l++;
+    r.lane=l; run.push(r); end=Math.max(end,r.e2);
+  });
+  close();
+  return out;
+}
+const evTop=(s,e2)=>Math.min(s,DAY_MIN-(e2-s))/60*HOUR_PX;
+const RPT_I='<svg class="repi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a5 5 0 0 1 8.6-2.4L13 6M13 3v3h-3M13 9a5 5 0 0 1-8.6 2.4L3 10M3 13v-3h3"/></svg>';
+function evHtml(r){
+  const px=(r.e2-r.s)/60*HOUR_PX, w=100/r.of;
+  return '<button class="ev'+(r.kind==='task'?' evtask':r.c?' ec-'+r.c:'')+(r.done?' done':'')+(px<44?' short':'')+
+    '" data-action="'+(r.kind==='task'?'cal-task':'appt-open')+'" data-id="'+r.id+
+    '" style="top:'+evTop(r.s,r.e2)+'px;height:'+(px-2)+'px;left:'+(r.lane*w)+'%;width:calc('+w+'% - 3px)" aria-label="'+
+    esc((r.kind==='task'?'Task: ':'Appointment: ')+r.title+', '+r.say+(r.where?', '+r.where:'')+(r.rep?', repeats':''))+'" title="'+esc(r.title+', '+r.say+(r.where?', '+r.where:''))+'">'+
+    '<span class="evt">'+esc(r.title)+'</span><span class="evw">'+(r.rep?RPT_I:'')+esc(px<44?r.say.split(' to ')[0]:r.say)+'</span>'+(r.where?'<span class="evw">'+esc(r.where)+'</span>':'')+
+    (r.kind==='appt'?'<span class="evh" aria-hidden="true"></span>':'')+'</button>';
+}
+const nowTop=()=>{ const n=new Date(); return (n.getHours()*60+n.getMinutes())/60*HOUR_PX };
+const chipHtml=(a,d)=>'<button class="adev'+(a.c?' ec-'+a.c:'')+'" data-action="appt-open" data-id="'+a.id+'" title="'+esc(a.t)+'">'+
+  (a.d<d?'<span aria-hidden="true">‹ </span>':'')+esc(a.t)+((a.d2||a.d)>d?'<span aria-hidden="true"> ›</span>':'')+'</button>';
+function timedHtml(days){
+  const all=apptsIn(days[0],days[days.length-1]), on=d=>all.filter(a=>a.d<=d&&(a.d2||a.d)>=d);
+  let h='<div class="tgscroll" id="tgscroll" role="region" aria-label="Hours" tabindex="0"><div class="tg" style="--n:'+days.length+'"><div class="tghead"><div class="tgcorner"></div>';
+  days.forEach(d=>{
+    const dt=new Date(d+'T12:00:00'), x=dayRead(d);
+    const n=ZONES.reduce((c,z)=>c+x[z].filter(t=>!t.done&&!timeOf(t.id)).length,0);
+    h+='<div class="tgday'+(d===today()?' today':'')+'"><button class="tgdate" data-action="cal-mode" data-m="day" data-day="'+d+
+      '" aria-label="'+DOW[dt.getDay()]+' '+dt.getDate()+' '+MON[dt.getMonth()]+', show this day">'+DOW[dt.getDay()]+' <b>'+dt.getDate()+'</b></button>'+
+      (n?'<button class="tgn" data-action="goto-day" data-day="'+d+'" title="Tasks without a time. Opens the board">'+n+(n===1?' task':' tasks')+'</button>':'')+
+      on(d).filter(a=>a.ad).map(a=>chipHtml(a,d)).join('')+'</div>';
+  });
+  h+='</div><div class="tgbody"><div class="tggut" aria-hidden="true">';
+  for(let i=1;i<24;i++) h+='<span style="top:'+i*HOUR_PX+'px">'+new Date(2000,0,1,i).toLocaleTimeString([],{hour:'numeric'})+'</span>';
+  h+='</div>';
+  days.forEach(d=>{
+    h+='<div class="tgcol'+(d===today()?' today':'')+'" data-action="cal-slot" data-day="'+d+'" role="group" aria-label="'+daySay(d)+'">'+calItems(d,on(d)).map(evHtml).join('')+
+      (d===today()?'<i class="tgnow" style="top:'+nowTop()+'px"></i>':'')+'</div>';
+  });
+  return h+'</div></div></div>';
+}
+/* Schedule: the coming days as a list, empty ones left out */
+function listHtml(days){
+  const all=apptsIn(days[0],days[days.length-1]);
+  const h=days.map(d=>{
+    const ap=all.filter(a=>a.d<=d&&(a.d2||a.d)>=d), rows=ap.filter(a=>a.ad).map(a=>apline(a)).concat(
+      calItems(d,ap).map(r=>r.kind==='appt'?apline(ap.find(a=>a.id===r.id))
+        :'<button class="apline istask'+(r.done?' done':'')+'" data-action="cal-task" data-id="'+r.id+'"><span>'+esc(r.say)+'</span><b>'+esc(r.title)+'</b></button>'));
+    return rows.length?'<section class="lday"><button class="tgdate'+(d===today()?' now':'')+'" data-action="cal-mode" data-m="day" data-day="'+d+'">'+
+      (d===today()?'Today':d===plus(1)?'Tomorrow':'')+' <b>'+daySay(d)+'</b></button><div class="aplist">'+rows.join('')+'</div></section>':'';
+  }).join('');
+  return '<div class="calist">'+(h||'<div class="empty">Nothing set for these 30 days.</div>')+'</div>';
+}
+function apline(a){
+  return '<button class="apline'+(a.c?' ec-'+a.c:'')+'" data-action="appt-open" data-id="'+a.id+'"><span>'+(a.pid?RPT_I:'')+esc(apptSpan(a))+'</span><b>'+esc(a.t)+
+    (a.p?'<i>'+esc(a.p)+'</i>':'')+'</b></button>';
+}
+/* where the hours were scrolled to survives a redraw; the first look opens on the
+   morning, or on now when today is on screen */
+function timedScroll(was,days){
+  const b=$('#tgscroll'); if(!b) return;
+  if(was&&ui.calSeen===calMode()){ b.scrollTop=was.top; b.scrollLeft=was.left; return }
+  const at=days.includes(today())?new Date().getHours()-1:7;
+  b.scrollTop=Math.max(0,Math.min(at,17))*HOUR_PX;
+  const c=b.querySelector('.tgcol.today'); if(c) b.scrollLeft=Math.max(0,c.offsetLeft-60);
+  ui.calSeen=calMode();
+}
+setInterval(()=>{ const n=$('.tgnow'); if(n) n.style.top=nowTop()+'px' },30000);
+
+/* ---------- the form ----------
+   ui.ap holds what a plain field cannot: the id, the repeat being built, the colour. The
+   repeat's own controls redraw in place, so nothing typed elsewhere is ever lost. */
+const REP_PRE=d=>{ const n=+d.slice(8), w=dow(d), k=Math.ceil(n/7), last=n+7>monthLen(+d.slice(0,4),+d.slice(5,7));
+  return [['','Does not repeat',null],['day','Every day',{f:'day',n:1}],['wkd','Every weekday, Mon to Fri',{f:'week',n:1,wd:[1,2,3,4,5]}],
+    ['week','Every week on '+DOW[w],{f:'week',n:1,wd:[w]}],['month','Once a month, on the '+nth(n),{f:'month',n:1,md:[n]}],
+    ['nth','Once a month, on the '+(last?'last':nth(k))+' '+DOW[w],{f:'month',n:1,mk:[last?-1:k],mw:w}],
+    ['twice','Twice a month',{f:'month',n:1,md:n===15||n===1?[1,15]:[n,n>15?n-15:Math.min(31,n+15)].sort((a,b)=>a-b)}],
+    ['year','Every year on '+n+' '+MON[+d.slice(5,7)-1],{f:'year',n:1}],['own','Custom',null]] };
+function apptModal(a,fresh){
+  const inp=(id,type,label,v,x)=>'<label class="apf" for="'+id+'"><span>'+label+'</span><input id="'+id+'" type="'+type+'" value="'+esc(v||'')+'" data-enter="appt" '+(x||'')+'></label>';
+  const s=a.s||'09:00', e=a.e||'10:00';
+  ui.ap={id:fresh?'':a.id,r:a.r?JSON.parse(JSON.stringify(a.r)):null,was:JSON.stringify(a.r||null),pick:a.r?'own':'',c:a.c||'',own:!!a.own,len:endOf({e:e})-minOf(s)};
+  const al=a.al==null?'':String(a.al);
+  $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal" id="apptModal" role="dialog" aria-label="Appointment">'+
+    '<h3>'+(fresh?'New appointment':'Appointment')+'</h3>'+
+    inp('apT','text','Title',a.t,'autocomplete="off" maxlength="200"')+
+    '<div class="aprow3'+(a.ad?' allday':'')+'" id="apWhen">'+inp('apD','date','Day',a.d)+inp('apD2','date','Last day',a.d2||a.d)+inp('apS','time','Starts',s)+inp('apE','time','Ends',e)+'</div>'+
+    '<label class="apck"><input type="checkbox" id="apAd" aria-label="All day"'+(a.ad?' checked':'')+'> All day</label>'+
+    (a.own?'<p class="synchint">This day was changed on its own, so it no longer follows the repeating one.</p>'
+      :'<div id="apRep">'+repForm(a.d)+'</div>')+
+    inp('apP','text','Place','','autocomplete="off" maxlength="200" placeholder="An address or a call link"').replace('value=""','value="'+esc(a.p||'')+'"')+
+    '<label class="apf" for="apN"><span>Details</span><textarea id="apN" rows="2" maxlength="2000">'+esc(a.n||'')+'</textarea></label>'+
+    '<div class="aprow3"><label class="apf" for="apAl"><span>Reminder</span><select id="apAl">'+
+      [['','As set in Reminders'],['none','No reminder'],['0','At the time'],['5','5 minutes before'],['10','10 minutes before'],['30','30 minutes before'],['60','An hour before'],['1440','A day before'],['10080','A week before']]
+        .map(o=>'<option value="'+o[0]+'"'+(o[0]===al?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
+    '<div class="apf" role="group" aria-label="Colour"><span>Colour</span><div class="evcs" id="apC">'+colourForm()+'</div></div></div>'+
+    (remindGet().on?'':'<p class="synchint">Reminders are off on this device. Turn them on in the menu.</p>')+
+    '<p class="aperr" id="apErr" role="alert"></p>'+
+    '<div class="mrow">'+(fresh?'':'<span class="apdel"><button data-action="appt-del">Delete</button> <button data-action="appt-copy">Duplicate</button></span>')+
+    '<button data-action="mclose" data-close="1">Cancel</button>'+
+    '<button class="pri" data-action="appt-save">Save</button></div></div></div>';
+  if(fresh||wideLayout()) $('#apT').focus();
+}
+const colourForm=()=>EVC.map(c=>'<button class="evc'+(c[0]?' ec-'+c[0]:'')+(ui.ap.c===c[0]?' on':'')+'" data-action="ap-colour" data-c="'+c[0]+'" aria-pressed="'+(ui.ap.c===c[0])+'" aria-label="'+c[1]+'" title="'+c[1]+'"></button>').join('');
+function repForm(d){
+  const g=ui.ap, r=g.r, tog=(k,v,on,l,x)=>'<button class="rpk'+(on?' on':'')+'" data-action="ap-tog" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+!!on+'"'+(x||'')+'>'+l+'</button>';
+  const sel=(id,k,v,opts,label)=>'<select id="'+id+'" data-rep="'+k+'" aria-label="'+label+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+  let h='<label class="apf" for="rpPre"><span>Repeats</span>'+sel('rpPre','pre',r?g.pick:'',REP_PRE(d||today()),'Repeats')+'</label>';
+  if(!r) return h;
+  h+='<div class="rpbox">';
+  if(g.pick==='own') h+='<div class="rprow">Every <input id="rpN" data-rep="n" type="number" min="1" max="99" value="'+r.n+'" aria-label="Every how many">'+
+    sel('rpF','f',r.f,[['day','day'],['week','week'],['month','month'],['year','year']].map(o=>[o[0],o[1]+(r.n>1?'s':'')]),'Unit')+'</div>';
+  if(r.f==='week'&&g.pick==='own') h+='<div class="rprow" role="group" aria-label="On these weekdays">'+DOW.map((w,i)=>tog('wd',i,r.wd.includes(i),w)).join('')+'</div>';
+  if(r.f==='month'&&(g.pick==='own'||g.pick==='twice')){
+    h+='<div class="rprow">'+sel('rpBy','by',r.mk?'mk':'md',[['md','On these dates'],['mk','On these weekdays']],'Kind of day')+(r.mk?sel('rpMw','mw',r.mw,DOW.map((w,i)=>[i,w]),'Weekday'):'')+'</div>';
+    h+=r.mk?'<div class="rprow" role="group" aria-label="Which ones in the month">'+[1,2,3,4,-1].map(k=>tog('mk',k,r.mk.includes(k),k===-1?'Last':nth(k))).join('')+'</div>'
+      :'<div class="rpdates" role="group" aria-label="Dates of the month">'+Array.from({length:31},(_,i)=>tog('md',i+1,r.md.includes(i+1),i+1)).join('')+'</div>'+
+        (r.md.some(x=>x>28)?'<p class="synchint">A shorter month uses its last day.</p>':'');
+  }
+  const end=r.c?'c':r.u?'u':'';
+  h+='<div class="rprow">'+sel('rpEnd','end',end,[['','Never ends'],['u','Ends on a day'],['c','Ends after']],'When it ends')+
+    (end==='u'?'<input id="rpU" data-rep="u" type="date" value="'+r.u+'" aria-label="Last day">':'')+
+    (end==='c'?'<input id="rpC" data-rep="c" type="number" min="1" max="'+REP_MAX+'" value="'+r.c+'" aria-label="How many times"> times':'')+'</div>';
+  const v=repFit({d:d||today(),r:JSON.parse(JSON.stringify(r))}), n=v?repDays(v,v.d,3):[];
+  return h+'<p class="rpsay" id="rpSay" role="status">'+(v?'<b>'+repSay(v)+'.</b> '+(n.length>1?'First ones: ':'Only once: ')+n.map(daySay).join(', ')+'.':'That never comes up before it ends.')+'</p></div>';
+}
+function repDraw(focus){ const b=$('#apRep'); if(!b) return; b.innerHTML=repForm($('#apD').value); const n=focus&&$(focus); if(n) n.focus() }
+/* a control of the repeat changed */
+function repEdit(k,v){
+  const g=ui.ap, d=$('#apD').value||today(), n=+d.slice(8);
+  if(k==='pre'){ const p=REP_PRE(d).find(x=>x[0]===v); g.pick=v; g.r=v==='own'?g.r||{f:'week',n:1,wd:[dow(d)]}:p[2]&&Object.assign({},p[2],g.r&&g.r.u&&!g.r.c?{u:g.r.u}:g.r&&g.r.c?{c:g.r.c}:null) }
+  const r=g.r; if(!r) return repDraw('#rpPre');
+  if(k==='n') r.n=Math.max(1,Math.min(99,+v||1));
+  if(k==='f'){ g.r={f:v,n:r.n}; if(r.u) g.r.u=r.u; if(r.c) g.r.c=r.c; if(v==='week') g.r.wd=[dow(d)]; if(v==='month') g.r.md=[n] }
+  if(k==='by'){ if(v==='mk'){ r.mw=dow(d); r.mk=g.pick==='twice'?[1,3]:[Math.min(4,Math.ceil(n/7))]; delete r.md } else{ r.md=g.pick==='twice'?[1,15]:[n]; delete r.mk; delete r.mw } }
+  if(k==='mw') r.mw=+v;
+  if(k==='end'){ delete r.u; delete r.c; if(v==='u') r.u=plus(90,d); if(v==='c') r.c=10 }
+  if(k==='u'&&v) r.u=v;
+  if(k==='c'){ r.c=Math.max(1,Math.min(REP_MAX,+v||1)); r.u='' }
+  repDraw({pre:'#rpPre',n:'#rpN',f:'#rpF',by:'#rpBy',mw:'#rpMw',end:'#rpEnd',u:'#rpU',c:'#rpC'}[k]);
+}
+function repTog(k,v){
+  const r=ui.ap.r, had=r[k].includes(v), next=had?r[k].filter(x=>x!==v):r[k].concat(v);
+  if(!next.length) return;                       /* one always stays, or it would be no day at all */
+  r[k]=next.sort((a,b)=>(a===-1?9:a)-(b===-1?9:b));
+  repDraw('.rpk[data-k="'+k+'"][data-v="'+v+'"]');
+}
+function apptNew(d,s,e){
+  if(s==null){ s=Math.min((new Date().getHours()+1)*60,22*60); e=s+60 }
+  apptModal({t:'',d:d,s:minSay(s),e:minSay(Math.min(e,DAY_MIN))},true);
+}
+function apptSave(){
+  const g=ui.ap, val=x=>$(x).value.trim(), ad=$('#apAd').checked;
+  const v={t:val('#apT'),d:val('#apD'),p:val('#apP'),n:val('#apN'),c:g.c,al:val('#apAl')};
+  if(ad){ v.ad=true; if(val('#apD2')&&val('#apD2')!==v.d) v.d2=val('#apD2') } else{ v.s=val('#apS'); v.e=val('#apE') }
+  const bad=!v.t?['#apT','Give it a title.']:!v.d?['#apD','Pick a day.']
+    :ad&&v.d2&&(v.d2<v.d||dayDiff(v.d,v.d2)>60)?['#apD2',v.d2<v.d?'The last day has to come after the first.':'Keep it to 60 days.']
+    :!ad&&!v.s?['#apS','Pick a start time.']:!ad&&!v.e?['#apE','Pick an end time.']
+    :!ad&&endOf(v)<=minOf(v.s)?['#apE','The end has to be after the start.']:null;
+  if(bad){ $('#apErr').textContent=bad[1]; $(bad[0]).focus(); return }
+  if(g.r) v.r=JSON.parse(JSON.stringify(g.r));
+  const ruled=JSON.stringify(g.r||null)!==g.was;
+  if(g.id&&apptSplit(g.id)&&!g.own) return apptAsk({id:g.id,v:v,ruled:ruled});
+  apptDone(g.id,v,'one',ruled);
+}
+function apptDone(id,v,scope,ruled){
+  const to=apptPut(id,v,scope,ruled);
+  if(!to){ const e=$('#apErr'); if(e) e.textContent='That never comes up before it ends.'; else toast('That never comes up before it ends'); return }
+  $('#modalRoot').innerHTML='';
+  const a=apptOf(to)||apptOf(to+'~'+v.d); if(a) calShow(a.d);
+  save(); render();
+  toast((id?'Saved: ':'Added: ')+v.t+(a?', '+daySay(a.d)+(a.ad?'':' '+timeSay(a.s)):''));
+}
+/* one day of a series: ask what the change is for */
+function apptAsk(job){
+  ui.apJob=job;
+  const k=apptSplit(job.id), p=apptRaw(k.pid), first=k.day<=(repDays(p,p.d,1)[0]||p.d);
+  $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal" role="dialog" aria-label="Which ones?">'+
+    '<h3>'+(job.cut?'Delete which ones?':'Change which ones?')+'</h3><p>'+esc(p.t)+' repeats. '+esc(repSay(p))+'.</p><div class="apwhich">'+
+    (job.ruled?'':'<button data-action="appt-scope" data-s="one">Only '+daySay(k.day)+'</button>')+
+    (first?'':'<button data-action="appt-scope" data-s="next">This one and the ones after it</button>')+
+    '<button data-action="appt-scope" data-s="all">All of them</button></div>'+
+    '<div class="mrow"><button data-action="mclose" data-close="1">Cancel</button></div></div></div>';
+  $('.apwhich button').focus();
+}
+function apptScope(s){
+  const j=ui.apJob; ui.apJob=null; $('#modalRoot').innerHTML=''; if(!j||!apptOf(j.id)) return render();
+  if(j.cut){ apptCut(j.id,s); save(); render() } else apptDone(j.id,j.v,s,j.ruled);
+}
+/* bring a day on screen in whichever way the calendar is shown */
+function calShow(d){
+  const s=state.settings, now=new Date(), x=new Date(d+'T12:00:00');
+  ui.calDay=d;
+  if(calMode()!=='month') return;
+  s.calOffset=(x.getFullYear()-now.getFullYear())*12+x.getMonth()-now.getMonth(); s.calSel=d;
+}
+function apptGo(id){
+  const a=apptOf(id); if(!a) return;
+  state.settings.view='calendar'; state.settings.floatMode=false; calShow(a.d);
+  ui.findOn=false; const i=$('#qi'); i.value=''; i.blur();
+  save(); render();
+  const n=$('.ev[data-id="'+id+'"]')||$('.adev[data-id="'+id+'"]'); if(n&&n.scrollIntoView) n.scrollIntoView({block:'center',inline:'nearest'});
+  apptModal(a);
+}
+
+/* ---------- the mouse on the hours ----------
+   Press and pull on an empty stretch for a new one, pull one to move it, pull its foot to
+   change its length. Mouse only: on a touch screen the same pull has to scroll, so there a
+   tap opens the form. A plain press falls through to the click handler. */
+let evDrag=null, evSwallow=false;
+const snap15=m=>Math.max(0,Math.min(DAY_MIN,Math.round(m/15)*15));
+function evMin(e,col){ return (e.clientY-col.getBoundingClientRect().top)/HOUR_PX*60 }
+document.addEventListener('pointerdown',e=>{
+  evSwallow=false;
+  if(e.button||e.pointerType!=='mouse') return;
+  const col=e.target.closest('.tgcol'); if(!col) return;
+  const el=e.target.closest('.ev'), a=el&&el.dataset.action==='appt-open'?apptOf(el.dataset.id):null;
+  if(el&&!a) return;
+  evDrag={kind:!a?'new':e.target.closest('.evh')?'size':'move',a:a,el:el,col:col,day:col.dataset.day,
+    from:evMin(e,col),x:e.clientX,y:e.clientY,on:false};
+  if(!a) evDrag.from=Math.floor(evDrag.from/15)*15;
+});
+document.addEventListener('pointermove',e=>{
+  const g=evDrag; if(!g) return;
+  if(!(e.buttons&1)){ evStop(); return }
+  if(!g.on){
+    if(Math.abs(e.clientX-g.x)+Math.abs(e.clientY-g.y)<5) return;
+    g.on=true;
+    if(g.kind==='new'){ g.el=document.createElement('div'); g.el.className='ev ghost'; g.el.innerHTML='<span class="evt">New appointment</span><span class="evw"></span>'; g.col.appendChild(g.el) }
+    g.el.classList.add('lift'); g.el.classList.remove('short'); g.el.style.left='0'; g.el.style.width='calc(100% - 3px)';
+  }
+  const at=evMin(e,g.col);
+  if(g.kind==='new'){ const b=snap15(at); g.s=Math.min(g.from,b); g.e=Math.max(g.from,b); if(g.e-g.s<15) g.e=g.s+15 }
+  else if(g.kind==='size'){ g.s=minOf(g.a.s); g.e=Math.max(g.s+15,snap15(at)) }
+  else{
+    const len=endOf(g.a)-minOf(g.a.s);
+    g.s=Math.max(0,Math.min(DAY_MIN-len,snap15(minOf(g.a.s)+at-g.from))); g.e=g.s+len;
+    const over=$$('.tgcol').find(c=>{ const r=c.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<r.right });
+    if(over&&over.dataset.day!==g.day){ g.day=over.dataset.day; over.appendChild(g.el) }
+  }
+  g.el.style.top=g.s/60*HOUR_PX+'px'; g.el.style.height=Math.max(20,(g.e-g.s)/60*HOUR_PX-2)+'px';
+  g.el.querySelector('.evw').textContent=apptSpan({s:minSay(g.s),e:minSay(g.e)});
+});
+function evStop(){ const g=evDrag; evDrag=null; if(g&&g.on) render() }
+document.addEventListener('pointerup',()=>{
+  const g=evDrag; evDrag=null; if(!g||!g.on) return;
+  evSwallow=true; setTimeout(()=>{ evSwallow=false },0);     /* the click this release raises */
+  if(g.kind==='new'){ render(); apptNew(g.day,g.s,g.e); return }
+  /* taken off on another device while it was being pulled: leave it off */
+  if(apptOf(g.a.id)&&(g.day!==g.a.d||minSay(g.s)!==g.a.s||minSay(g.e)!==g.a.e)){
+    const v=Object.assign(apptBody(g.a,true),{d:g.day,s:minSay(g.s),e:minSay(g.e)});
+    if(g.a.pid&&!g.a.own){ render(); apptAsk({id:g.a.id,v:v}); return }
+    apptPut(g.a.id,v,'one'); commit();     /* each pull is a step of its own for Ctrl+Z */
+  }
+  render();
+});
+document.addEventListener('pointercancel',evStop);
+/* the keys Google Calendar uses, while the calendar is on screen and nothing is being typed */
+document.addEventListener('keydown',e=>{
+  if(state.settings.view!=='calendar'||e.ctrlKey||e.metaKey||e.altKey||$('#modalRoot').innerHTML||
+    e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')) return;
+  const k=e.key.toLowerCase(), m={d:'day',w:'week',m:'month',a:'list'}[k], nav={j:1,n:1,k:-1,p:-1,t:0}[k];
+  const b=m?$('#cal [data-action="cal-mode"][data-m="'+m+'"]:not([data-day])'):nav!=null?$('#cal [data-action="cal-nav"][data-d="'+nav+'"]'):k==='c'?$('#cal [data-action="appt-new"]'):null;
+  if(b){ e.preventDefault(); b.click() }
+});
+document.addEventListener('click',e=>{ if(evSwallow){ evSwallow=false; e.stopPropagation(); e.preventDefault() } },true);
+
 /* ================= render: calendar ================= */
 function renderCal(){
   const base=new Date(); base.setDate(1);
   base.setMonth(base.getMonth()+state.settings.calOffset);
   const y=base.getFullYear(), m=base.getMonth();
   const first=new Date(y,m,1).getDay(), len=new Date(y,m+1,0).getDate();
-  let h='<div class="calbar"><button class="nbtn" data-action="cal-nav" data-d="-1">‹</button>'+
-    '<h2>'+MON[m]+' '+y+'</h2>'+
-    '<button class="nbtn" data-action="cal-nav" data-d="1">›</button>'+
-    '<button class="nbtn" data-action="cal-nav" data-d="0">This month</button>'+
-    (state.settings.calSel?'<span class="chip">Showing '+state.settings.calSel+
-      '<button class="mini" data-action="cal-clear">✕</button></span>':'')+'</div>'+
-    '<div class="caldow">'+DOW.map(d=>'<div>'+d+'</div>').join('')+'</div><div class="calgrid">';
+  const mode=calMode(), days=mode==='month'?null:calDays(), host=$('#cal'), say=mode==='list'?'30 days':mode, box=$('#tgscroll');
+  const was=box&&box.offsetHeight?{top:box.scrollTop,left:box.scrollLeft}:null;
+  const p=x=>new Date(x+'T12:00:00'), a=days&&p(days[0]), b=days&&p(days[days.length-1]);
+  const name=mode==='month'?MON[m]+' '+y:mode==='list'?'From '+daySay(days[0]):mode==='day'?DOW[a.getDay()]+' '+a.getDate()+' '+MON[a.getMonth()]+' '+a.getFullYear()
+    :a.getMonth()===b.getMonth()?MON[a.getMonth()]+' '+a.getFullYear()
+    :MON[a.getMonth()].slice(0,3)+(a.getFullYear()===b.getFullYear()?'':' '+a.getFullYear())+' to '+MON[b.getMonth()].slice(0,3)+' '+b.getFullYear();
+  let h='<div class="calbar"><button class="nbtn" data-action="cal-nav" data-d="-1" aria-label="Previous '+say+'">‹</button>'+
+    '<h2>'+name+'</h2>'+
+    '<button class="nbtn" data-action="cal-nav" data-d="1" aria-label="Next '+say+'">›</button>'+
+    '<button class="nbtn" data-action="cal-nav" data-d="0">'+(days?'Today':'This month')+'</button>'+
+    '<input id="calJump" type="date" aria-label="Go to a date" title="Go to a date" value="'+(days?days[0]:iso(base))+'">'+
+    '<button class="nbtn solid" data-action="appt-new">+ Appointment</button>'+
+    '<div class="mtabs" role="group" aria-label="Show">'+['day','week','month','list'].map(k=>'<button data-action="cal-mode" data-m="'+k+
+      '" class="'+(k===mode?'on':'')+'" aria-pressed="'+(k===mode)+'">'+(k==='list'?'Schedule':k[0].toUpperCase()+k.slice(1))+'</button>').join('')+'</div>'+
+    (!days&&state.settings.calSel?'<span class="chip">Showing '+state.settings.calSel+
+      '<button class="mini" data-action="cal-clear">✕</button></span>':'')+'</div>';
+  host.classList.toggle('timed',!!days);
+  host.style.display=days?'flex':'block';
+  if(mode==='list'){ host.classList.remove('timed'); host.style.display='block'; ui.calSeen=''; host.innerHTML=h+listHtml(days); return }
+  if(days){ host.innerHTML=h+timedHtml(days); timedScroll(was,days); return }
+  ui.calSeen='';
+  const mine=apptsIn(iso(new Date(y,m,1)),iso(new Date(y,m,len)));
+  h+='<div class="caldow">'+DOW.map(d=>'<div>'+d+'</div>').join('')+'</div><div class="calgrid">';
   for(let i=0;i<first;i++) h+='<div class="cell blank"></div>';
   for(let n=1;n<=len;n++){
     const d=iso(new Date(y,m,n)), list=tasksOn(d), open=list.filter(t=>!t.done);
-    const x=state.days[d];
+    const x=state.days[d], caps=mine.filter(c=>c.d<=d&&(c.d2||c.d)>=d);
     let dots='';
     if(list.length&&!open.length) dots='<span class="allok">✓ done</span>';
     else if(open.length){
@@ -4582,7 +5220,9 @@ function renderCal(){
       dots='<div class="dots">'+bits+'</div>';
     }
     h+='<div class="cell'+(d===today()?' today':'')+(d===state.settings.calSel?' sel':'')+
-      '" data-action="cal-day" data-day="'+d+'"><span class="n">'+n+'</span>'+dots+'</div>';
+      '" data-action="cal-day" data-day="'+d+'"><span class="n">'+n+'</span>'+
+      caps.slice(0,2).map(c=>'<span class="cap'+(c.c?' ec-'+c.c:'')+'">'+esc((c.ad?'':timeSay(c.s)+' ')+c.t)+'</span>').join('')+
+      (caps.length>2?'<span class="capmore">+'+(caps.length-2)+'</span>':'')+dots+'</div>';
   }
   h+='</div>';
 
@@ -4597,6 +5237,7 @@ function renderCal(){
     h+='<div class="dpanel"><div class="dphead"><b>Tasks on '+
       DOW[new Date(d+'T12:00:00').getDay()]+', '+d+'</b>'+
       '<button class="nbtn" data-action="goto-day" data-day="'+d+'">Open on board →</button></div>'+
+      (apptsOn(d).length?'<div class="aplist">'+apptsOn(d).map(apline).join('')+'</div>':'')+
       '<div class="dpadd"><input id="calAdd" data-enter="caladd" data-day="'+d+'" placeholder="Add to this day…" autocomplete="off">'+
       '<select id="calZone">'+ZONES.map(z=>'<option value="'+z+'">'+ZL[z]+'</option>').join('')+'</select>'+
       '<button class="nbtn solid" data-action="cal-add" data-day="'+d+'">Add</button></div><div class="dplist">';
@@ -4634,6 +5275,7 @@ function renderSticky(){
   const cap=st.querySelector('.stickycap');
   cap.setAttribute('aria-expanded',open?'true':'false');
   cap.firstElementChild.classList.toggle('open',open);
+  cap.querySelector('.stickyone').textContent=open?'':stickyLine();
   $('#main').classList.toggle('stickydock',dock&&open);
   /* the Notes placement names itself on #main too, so the grid that lets the note
      list fill the band beside the strip has something to hang off (1200px and up) */
@@ -4668,7 +5310,8 @@ function render(){
   fb.classList.toggle('on',fon);
   if(fon) fb.setAttribute('aria-current','page'); else fb.removeAttribute('aria-current');
   $('#board').style.display=v==='board'?'flex':'none';
-  $('#cal').style.display=v==='calendar'?'block':'none';
+  /* never through 'block' while the hours are up: the scroller would lose its place */
+  $('#cal').style.display=v!=='calendar'?'none':$('#cal').classList.contains('timed')?'flex':'block';
   $('#notes').style.display=v==='notes'?'flex':'none';
   $('#quickadd').style.display=v==='notes'?'none':'';   /* Notes has its own search */
 
@@ -4786,6 +5429,7 @@ document.addEventListener('click',e=>{
       flushSave();
       s.view='board'; s.floatMode=false;      /* board, not calendar, not notes, not tabs */
       s.boardOffset=0; s.stripDay=null;       /* today in view, at both widths */
+      ui.calDay=null; ui.calSeen='';
       s.calSel=null; s.calOffset=0;           /* no calendar selection carried back */
       s.noteSel=null;                         /* no note open */
       ui.findOn=false;
@@ -4805,7 +5449,9 @@ document.addEventListener('click',e=>{
     /* a class, not a render: the caret in the editor stays where it is */
     case 'note-tools':{
       const on=!noteToolsOn(); chromeSet('tools',on?'on':'off');
-      el.setAttribute('aria-pressed',on?'true':'false');
+      el.setAttribute('aria-expanded',on?'true':'false');
+      el.title=(on?'Hide':'Show')+' formatting';
+      el.querySelector('.chev').classList.toggle('open',on);
       $('#notes').classList.toggle('notools',!on); return;
     }
     case 'folder-toggle':{
@@ -5248,7 +5894,25 @@ document.addEventListener('click',e=>{
     }
     case 'focus-toggle-done': s.showDone=!s.showDone; save(); renderFocus(); return;
 
-    case 'cal-nav': s.calOffset=(+el.dataset.d===0)?0:s.calOffset+(+el.dataset.d); break;
+    case 'cal-mode':
+      if(el.dataset.day) ui.calDay=el.dataset.day;
+      chromeSet('cal',el.dataset.m); if(el.dataset.m==='month') calShow(calDay());
+      if(el.dataset.m==='month'&&!el.dataset.day) s.calSel=null;
+      render(); return;
+    case 'cal-slot':{ const m=Math.min(23*60,Math.floor(evMin(e,el)/30)*30); apptNew(el.dataset.day,Math.max(0,m),Math.max(0,m)+60); return }
+    case 'cal-task': findOpen('task',id); return;
+    case 'appt-new': apptNew(calMode()==='month'?s.calSel||today():calDay()); return;
+    case 'appt-open':{ const a=apptOf(id); if(a) apptModal(a); return }
+    case 'appt-save': apptSave(); return;
+    case 'appt-del': if(apptSplit(ui.ap.id)&&!ui.ap.own) return apptAsk({id:ui.ap.id,cut:true});
+      $('#modalRoot').innerHTML=''; apptCut(ui.ap.id,'one'); save(); render(); return;
+    case 'appt-copy':{ const a=apptOf(ui.ap.id); if(a) apptModal(Object.assign(apptBody(a),{t:$('#apT').value}),true); return }
+    case 'appt-scope': apptScope(el.dataset.s); return;
+    case 'ap-colour': ui.ap.c=el.dataset.c; $('#apC').innerHTML=colourForm(); $('#apC .on').focus(); return;
+    case 'ap-tog': repTog(el.dataset.k,+el.dataset.v); return;
+    case 'cal-nav':
+      if(calMode()!=='month'){ const n=+el.dataset.d; ui.calDay=n?plus(n*({week:7,list:30}[calMode()]||1),calDay()):null; if(!n) ui.calSeen=''; render(); return }
+      s.calOffset=(+el.dataset.d===0)?0:s.calOffset+(+el.dataset.d); break;
     case 'cal-day': s.calSel=s.calSel===el.dataset.day?null:el.dataset.day; break;
     case 'cal-clear': s.calSel=null; break;
     case 'cal-add':{
@@ -5330,6 +5994,14 @@ document.addEventListener('change',e=>{
     else{ if(!c){ c=document.createElement('span'); c.className='tchip'; row.insertBefore(c,row.querySelector('.ttl')) }
       c.textContent=timeSay(el.value) }
   }
+  /* a new start carries the end along, so the length stays what it was */
+  if(el.id==='apS'&&el.value) $('#apE').value=minSay(Math.min(DAY_MIN,minOf(el.value)+ui.ap.len));
+  if(el.id==='apE'&&el.value&&$('#apS').value) ui.ap.len=Math.max(15,endOf({e:el.value})-minOf($('#apS').value));
+  if(el.id==='apAd') $('#apWhen').classList.toggle('allday',el.checked);
+  if(el.id==='apD'&&el.value){ if($('#apD2').value<el.value) $('#apD2').value=el.value;
+    if(ui.ap.r&&['week','month','nth','twice','year'].includes(ui.ap.pick)) repEdit('pre',ui.ap.pick); else repDraw() }
+  if(el.dataset.rep) repEdit(el.dataset.rep,el.value);
+  if(el.id==='calJump'&&el.value){ calShow(el.value); save(); render() }
   if(el.dataset.action==='remind-lead'){ remindSet({on:true,lead:+el.value}); remindPush() }
   if(el.id==='jumpDate'&&el.value){
     showDay(el.value); save(); render();
@@ -5429,6 +6101,7 @@ document.addEventListener('keydown',e=>{
       const b=document.querySelector('[data-action="sadd"][data-id="'+d.tid+'"]'); if(b)b.click(); return }
     if(d.enter==='caladd'){ e.preventDefault();
       const b=document.querySelector('[data-action="cal-add"][data-day="'+d.day+'"]'); if(b)b.click(); return }
+    if(d.enter==='appt'){ e.preventDefault(); $('[data-action="appt-save"]').click(); return }
     if(d.enter==='focus'){ e.preventDefault();
       const b=document.querySelector('[data-action="focus-add"]'); if(b)b.click(); return }
     if(d.enter==='habit'){ e.preventDefault();
@@ -5858,7 +6531,12 @@ function helpModal(){
     'Switching it on always brings you back to today, and while it is on <b>Prev</b> and <b>Next</b> step one day at a time '+
     'rather than a week. Press it again for the seven days back. It is a per-device choice, never carried to your other '+
     'devices, and phones do not show it because their board is one day already.</p>'+
-    '<p><b>Calendar view.</b> Coloured dots show open tasks per day for Prio 0, Prio 1 and Extra. '+
+    '<p><b>Appointments.</b> In <b>Calendar</b>, Day and Week show the hours. Press an empty time to set an appointment, '+
+    'or pull across the hours with a mouse. Drag one to move it, or drag its lower edge to change how long it takes. '+
+    'On a phone, tap one to change it. Tasks that have a time show there too, and <b>Schedule</b> lists what is coming.</p>'+
+    '<p><b>Repeating ones.</b> Under <b>Repeats</b> choose once a month, twice a month, every week or a pattern of your own, '+
+    'and when it ends. Change or delete one and Headspace asks whether you mean that day, the ones after it, or all of them.</p>'+
+    '<p><b>Month view.</b> Appointments show by name. Coloured dots show open tasks per day for Prio 0, Prio 1 and Extra. '+
     'Tap a date to see its list and add straight into it.</p>'+
     '<p><b>True north</b> holds the mindset you set for the week: a statement, a quote, a line to steer by. '+
     'It stays in view while you hold it. When the week moves on, set it aside and it keeps the date, '+
@@ -6007,6 +6685,7 @@ window.A={state,ui,render,rollover,findTask,move,reorderTab,tally,streak,save:co
   sync,syncPush:()=>pushNow(true),syncPull:()=>pullNow(true),newSyncKey,
   mergeStates,flatten,stateSig,readCloud,stampLegacy,syncCycle,
   undoStep,copyKeep,copyDaily,copyList,copyRestore,repeatsDue,timeRead,remindDue,remindTick,remindList,
+  apptSet,apptOf,apptsOn,apptsIn,apptPut,apptCut,apptNorm,repDays,repSay,calItems,
   restoreBin,purgeBin,emptyBinNow,binList,fresh,MERGED_KEYS,rollIfNewDay,pastOpenCount,
   themeGet,themeSet,railOpen,railSet,
   get live(){ return state }};

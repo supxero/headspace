@@ -961,3 +961,16 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 ## 24. The mark (2026-12-30)
 
 - A sun over two lines replaces the dot, in the app and in every icon file. The icons were still the neon art of an older design. The colours are `--logobg`, `--logoline` and `--logosun` in each theme; the icon files use the Cloud blue set.
+
+## 25. The shut sticky keeps its words (2026-12-30)
+
+- Shut, the sticky shows its text on one line beside its name, cut with an ellipsis: in the bar on a phone and in Notes, in the button in the board row. Display only, through `stickyLine()`; the saved text is untouched.
+- **The Notes formatting bar folds from an arrow on the bar itself.** The Tools button above it did the same job and nobody found it, so it is gone. The choice is still per device.
+
+## 26. Appointments (2026-12-30)
+
+- **Calendar has four ways to be looked at:** Day and Week with the hours, Month, and Schedule. A wide screen opens on Week, a phone on Day; the choice is kept per device.
+- **Appointments** have a start and an end or a whole day, a place, details, a colour, a reminder of their own and a repeat: by day, week, month (several dates, or several weekdays) or year, with an end. A date a short month lacks means its last day.
+- **Mouse:** pull on empty hours to make one, pull one to move it, pull its foot to change its length. Touch taps instead, since the same pull has to scroll there.
+- **Known limits.** Timed ones stay within one day. No guests, video links, other calendars or time zones. An app older than v58 carries appointments but cannot merge two different sets of them.
+- The sidebar button is 38px with a 24px icon, up from 27.

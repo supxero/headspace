@@ -545,6 +545,7 @@ ok(html.includes('state.focus'),'while the internal state key stays focus, saved
 console.log('— calendar —');
 click('[data-action="view"][data-v="calendar"]'); await wait(40);
 ok(S().settings.view==='calendar','switched to calendar');
+click('[data-action="cal-mode"][data-m="month"]:not([data-day])'); await wait(10);
 ok(!!q('.calgrid'),'month grid renders');
 ok(qa('.caldow div').length===7,'weekday header row');
 ok(qa('.cell:not(.blank)').length>=28,'a full month of cells');
@@ -4639,6 +4640,22 @@ console.log('— sticky note: one shared scratch block —');
   S().settings.view='board'; A.render(); await wait(20);
   ok(q('#stickyPad')===pad,'a render never rebuilds the pad, so a caret can never be lost to one');
 
+  /* shut, the note stays readable on one line, in the button and in the bar */
+  {
+    const keep=S().sticky.text;
+    S().sticky.text='milk <b>&\n\n  call the plumber'; A.render(); await wait(10);
+    ok(q('.stickycap .stickyone').textContent==='','open, the header does not repeat the note');
+    click('.stickycap'); await wait(10);
+    ok(q('#boardnav .stickybtn .stickyone').textContent==='milk <b>& call the plumber','shut on the board, the button carries the note on one line');
+    ok(!q('.stickybtn .stickyone b'),'as text, never as markup');
+    S().settings.view='notes'; A.render(); await wait(10);
+    ok(q('#sticky').classList.contains('shut')&&q('.stickycap .stickyone').textContent==='milk <b>& call the plumber','and so does the bar in Notes');
+    ok(S().sticky.text==='milk <b>&\n\n  call the plumber','while the note keeps its own line breaks');
+    S().sticky.text=' \n '; S().settings.view='board'; A.render(); await wait(10);
+    ok(!q('.stickybtn .stickyone')&&q('.stickybtn').textContent==='Sticky note','an empty note leaves the button plain');
+    S().sticky.text=keep; click('#boardnav .stickybtn'); await wait(10);
+  }
+
   /* SIZE: the pad was doubled, spent on a different axis at each of the three
      placements because the cheap dimension differs at each. Pinned here so a
      later tidy cannot quietly flatten them back to one number. */
@@ -5450,6 +5467,12 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   const ed1=$1('#noteBody');
   $1('[data-action="note-tools"]').click();
   ok($1('#notes').classList.contains('notools')&&$1('#noteBody')===ed1,'the tools hide without rebuilding the editor');
+  const nf=$1('#noteTools>.ntfold');
+  ok($$1('[data-action="note-tools"]').length===1&&!!nf&&nf===$1('#noteTools').firstElementChild,'one arrow folds the bar, and it sits on the bar');
+  ok(nf.getAttribute('aria-expanded')==='false'&&!nf.querySelector('.chev.open')&&/Show/.test(nf.title),'folded, it says so');
+  nf.click();
+  ok(!$1('#notes').classList.contains('notools')&&nf.getAttribute('aria-expanded')==='true'&&!!nf.querySelector('.chev.open'),'and it opens the bar again');
+  nf.click();
   x.A.save();
   ok(blob()===nb,'and neither wrote a byte to the planner');
   ok(JSON.parse(x.localStorage.getItem('agora_dayplanner_chrome')).shut.join()==='fo','they live in a key of their own');
@@ -5668,6 +5691,112 @@ console.log('— search, folds and toggles: 2026-12-28 —');
     ok(b.q('.task.sel').dataset.id==='ta'&&b.q('#qi').value==='','and the answer opens the task');
     reply={go:'item',kind:'task',id:'made-up'}; type(b,'something else'); b.click('.askrow'); await wait(30); ok(/Nothing here/.test(b.toast()),'an id that is not here opens nothing');
   }
+}
+
+/* ================= 2026-12-30: appointments ================= */
+{
+  console.log('— appointments: the hours, repeats, one day of a series —');
+  const boot=async seed=>{
+    const d=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',pretendToBeVisual:true,beforeParse(win){ if(seed) win.localStorage.setItem('agora_dayplanner_v1',seed) }});
+    await wait(60); const x=d.window;
+    return {x:x,A:x.A,q:s=>x.document.querySelector(s),qa:s=>[...x.document.querySelectorAll(s)],
+      click:s=>{ const e=x.document.querySelector(s); if(!e) throw new Error('missing '+s); e.click() },
+      set:(s,v)=>{ const e=x.document.querySelector(s); if(e.type==='checkbox') e.checked=v; else e.value=v; e.dispatchEvent(new x.Event('change',{bubbles:true})) }};
+  };
+  const b=await boot(), A=b.A, days=(a,n)=>A.repDays(Object.assign({d:'2027-01-01',s:'09:00',e:'10:00'},a),a.d||'2027-01-01',n||6).join(' ');
+  /* the patterns */
+  ok(days({r:{f:'month',n:1,md:[1,15]}},4)==='2027-01-01 2027-01-15 2027-02-01 2027-02-15','twice a month, by date');
+  ok(days({r:{f:'month',n:1,mk:[1,3],mw:5}},4)==='2027-01-01 2027-01-15 2027-02-05 2027-02-19','twice a month, first and third Friday');
+  ok(days({d:'2027-01-31',r:{f:'month',n:1,md:[31]}},4)==='2027-01-31 2027-02-28 2027-03-31 2027-04-30','the 31st means the last day of a shorter month');
+  ok(days({d:'2027-01-30',r:{f:'month',n:1,md:[30,31]}},4)==='2027-01-30 2027-01-31 2027-02-28 2027-03-30','and two such dates never fall twice on one day');
+  ok(days({r:{f:'month',n:1,mk:[-1],mw:1}},3)==='2027-01-25 2027-02-22 2027-03-29','the last Monday');
+  ok(days({r:{f:'week',n:2,wd:[1,5]}},4)==='2027-01-01 2027-01-11 2027-01-15 2027-01-25','every other week, on two weekdays');
+  ok(days({r:{f:'week',n:1,wd:[1,2,3,4,5]}},3)==='2027-01-01 2027-01-04 2027-01-05','weekdays skip the weekend');
+  ok(days({d:'2028-02-29',r:{f:'year',n:1}},3)==='2028-02-29 2029-02-28 2030-02-28','a leap day keeps its birthday');
+  ok(days({r:{f:'month',n:3,md:[1]}},3)==='2027-01-01 2027-04-01 2027-07-01','every three months');
+  ok(days({r:{f:'day',n:10,u:'2027-01-25'}})==='2027-01-01 2027-01-11 2027-01-21','until a day');
+  ok(A.repSay({d:'2027-01-01',r:{f:'month',n:1,md:[1,15]}})==='Twice a month on the 1st and 15th','said in plain words');
+
+  /* writing one, and one day of it */
+  const at=(f,t)=>A.apptsIn(f,t).map(o=>o.d.slice(5)+' '+(o.s||'all')+' '+o.t).join(' | ');
+  const m={t:'Payday',d:'2027-01-02',s:'09:00',e:'10:00',r:{f:'month',n:1,md:[1,15],c:4}}, id=A.apptPut('',m,'one').split('~')[0];
+  ok(at('2027-01-01','2027-12-31')==='01-15 09:00 Payday | 02-01 09:00 Payday | 02-15 09:00 Payday | 03-01 09:00 Payday','it starts on the first day that fits, and stops after four');
+  A.save();
+  const day=(d,v)=>Object.assign({t:'Payday',d:d,s:'09:00',e:'10:00',r:A.live.appts[id].r},v);
+  A.apptPut(id+'~2027-02-01',day('2027-02-02',{t:'Payday, moved'}),'one'); A.save();
+  ok(at('2027-02-01','2027-02-28')==='02-02 09:00 Payday, moved | 02-15 09:00 Payday','one day moves alone');
+  A.apptCut(id+'~2027-02-15','one'); A.save();
+  ok(at('2027-02-01','2027-03-31')==='02-02 09:00 Payday, moved | 03-01 09:00 Payday','one day is taken off alone');
+  A.undoStep(); ok(at('2027-02-10','2027-02-28')==='02-15 09:00 Payday','Ctrl+Z brings that day back');
+  A.undoStep(); ok(at('2027-02-01','2027-02-10')==='02-01 09:00 Payday','and again puts the moved one back in the series');
+  A.undoStep(true); ok(at('2027-02-01','2027-02-10')==='02-02 09:00 Payday, moved','Ctrl+Y moves it once more');
+  A.apptPut(id+'~2027-02-15',day('2027-02-15',{s:'14:00',e:'15:00'}),'next'); A.save();
+  ok(at('2027-01-01','2027-12-31')==='01-15 09:00 Payday | 02-02 09:00 Payday, moved | 02-15 14:00 Payday | 03-01 14:00 Payday','this and following leaves the past alone, and the count holds');
+  A.apptPut(id+'~2027-01-15',day('2027-01-15',{t:'Salary'}),'all'); A.save();
+  ok(/01-15 09:00 Salary/.test(at('2027-01-01','2027-01-31')),'all of them');
+  const wk=A.apptPut('',{t:'Gym',d:'2027-05-03',s:'07:00',e:'08:00',r:{f:'week',n:1,wd:[1]}},'one').split('~')[0];
+  A.apptPut(wk+'~2027-05-10',{t:'Gym',d:'2027-05-12',s:'07:00',e:'08:00',r:{f:'week',n:1,wd:[1]}},'all');
+  ok(at('2027-05-01','2027-05-20')==='05-05 07:00 Gym | 05-12 07:00 Gym | 05-19 07:00 Gym','a series pulled to another weekday goes there whole');
+  A.apptCut(wk+'~2027-05-19','next'); ok(at('2027-05-01','2027-06-30')==='05-05 07:00 Gym | 05-12 07:00 Gym','this and following can go');
+  A.apptCut(wk+'~2027-05-05','all'); ok(at('2027-05-01','2027-06-30')===''&&A.binList().some(x=>x.id==='appt:'+wk),'and all of them, into the Bin');
+  A.restoreBin('appt:'+wk); ok(at('2027-05-01','2027-05-31').split('|').length===2,'which gives them back');
+  A.apptCut(wk+'~2027-05-05','all'); A.purgeBin('appt:'+wk); ok(!A.binList().some(x=>x.id==='appt:'+wk)&&!/Gym/.test(JSON.stringify(A.live.appts)),'deleted for good leaves no words behind');
+  ok(A.apptPut('',{t:'x',d:'2027-01-10',s:'09:00',e:'10:00',r:{f:'month',n:1,md:[1],u:'2027-01-20'}},'one')===false,'a repeat that never comes up is refused');
+  A.apptPut('',{t:'Trip',ad:true,d:'2027-06-29',d2:'2027-07-02'},'one');
+  ok(['2027-06-28','2027-06-29','2027-07-01','2027-07-02','2027-07-03'].map(d=>A.apptsOn(d).length).join('')==='01110','an all day one spans its days, across a month');
+
+  /* two devices */
+  { const s=()=>JSON.parse(JSON.stringify(A.live)), one=s(), two=s();
+    one.appts[id+'~2027-01-15']={sk:true,at:9e12}; two.appts.zz={t:'Phone',d:'2027-08-01',s:'08:00',e:'09:00',on:true,at:9e12};
+    const x=A.mergeStates(one,two), y=A.mergeStates(two,one);
+    ok(x.appts.zz.t==='Phone'&&x.appts[id+'~2027-01-15'].sk===true,'what two devices did to different days is all kept');
+    const flat=o=>Object.keys(o).sort().map(k=>k+JSON.stringify(o[k])).join();
+    ok(flat(x.appts)===flat(y.appts)&&A.stateSig(x)===A.stateSig(y),'and both land on the same answer');
+    ok(A.stateSig(one)!==A.stateSig(s()),'a change to one is a change worth sending');
+    const old=s(); delete old.appts; ok(A.mergeStates(old,two).appts.zz.t==='Phone'&&A.readCloud(old).appts&&true,'a planner that never had any drops none'); }
+  ok(JSON.stringify(A.apptNorm({on:true,d:'2027-13-99x',s:'9',e:'10:00'}))==='{"at":0}','nonsense reads as nothing');
+
+  /* on screen */
+  const T0=A.apptsOn&&iso(0); function iso(n){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10) }
+  b.click('[data-action="view"][data-v="calendar"]'); await wait(10);
+  ok(b.qa('.tgcol').length===7&&!!b.q('.tgnow'),'a wide screen opens on the week, with a line at now');
+  b.click('.tgcol.today'); ok(!!b.q('#apptModal'),'pressing the hours opens the form');
+  b.click('[data-action="appt-save"]'); ok(/title/.test(b.q('#apErr').textContent),'which wants a title');
+  b.set('#apT','Dentist <b>'); b.set('#apS','15:00'); ok(b.q('#apE').value==='16:00','a new start carries the end along');
+  b.set('#apE','14:00'); b.click('[data-action="appt-save"]'); ok(/after the start/.test(b.q('#apErr').textContent),'and an end after its start');
+  b.set('#apE','15:30'); b.set('#apP','Main St'); b.click('[data-action="ap-colour"][data-c="rose"]'); b.click('[data-action="appt-save"]'); await wait(10);
+  const ev=b.q('.ev.ec-rose');
+  ok(ev&&ev.style.top===15*56+'px'&&/Dentist <b>/.test(ev.textContent)&&!ev.querySelector('.evt b'),'it stands at three o\'clock, as text');
+  ok(A.apptsOn(T0).length===1&&!A.live.days[T0+'x'],'on today');
+  /* the repeat, through the form */
+  b.click('[data-action="appt-new"]'); b.set('#apT','Rent'); b.set('#apD','2027-09-01'); b.set('#rpPre','twice');
+  ok(b.qa('.rpdates .rpk.on').map(x=>x.dataset.v).join()==='1,15'&&/Twice a month on the 1st and 15th/.test(b.q('#rpSay').textContent),'twice a month offers the 1st and the 15th, and says so');
+  b.click('.rpk[data-k="md"][data-v="15"]'); b.click('.rpk[data-k="md"][data-v="20"]'); b.set('#rpEnd','c'); b.set('#rpC','3');
+  ok(b.q('#apT').value==='Rent','the rest of the form is left alone'); b.click('[data-action="appt-save"]'); await wait(10);
+  ok(at('2027-09-01','2027-12-31')==='09-01 '+A.apptsOn('2027-09-01')[0].s+' Rent | 09-20 '+A.apptsOn('2027-09-01')[0].s+' Rent | 10-01 '+A.apptsOn('2027-09-01')[0].s+' Rent','the picked dates, three times');
+  ok(b.qa('.tgcol').some(c=>c.dataset.day==='2027-09-01'),'and the calendar goes there');
+  b.click('.ev[data-id$="~2027-09-01"]'); b.set('#apT','Rent due'); b.click('[data-action="appt-save"]');
+  ok(b.qa('[data-action="appt-scope"]').map(x=>x.dataset.s).join()==='one,all','the first of a series asks one or all');
+  b.click('[data-s="one"]'); await wait(10); ok(/09-01 \S+ Rent due \| 09-20 \S+ Rent$/.test(at('2027-09-01','2027-09-30')),'and does what was answered');
+  b.click('[data-action="cal-mode"][data-m="list"]'); await wait(5); ok(/Rent due/.test(b.q('.calist').textContent)&&/Rent/.test(b.q('.calist').textContent),'Schedule lists them');
+  b.click('[data-action="cal-mode"][data-m="month"]:not([data-day])'); await wait(5); ok(b.qa('.cell .cap').length===2,'Month shows them by name');
+  ok(JSON.parse(b.x.localStorage.getItem('agora_dayplanner_chrome')).cal==='month'&&!('cal' in A.live.settings),'how it is shown stays on this device');
+  /* search, reminders, backups */
+  const i=b.q('#qi'); i.value='dentist'; i.dispatchEvent(new b.x.Event('input',{bubbles:true})); i.dispatchEvent(new b.x.FocusEvent('focusin',{bubbles:true}));
+  ok(!!b.q('.qhit[data-kind="appt"]'),'search finds them'); b.click('.qhit[data-kind="appt"]'); await wait(5); ok(b.q('#apT')&&b.q('#apT').value==='Dentist <b>','and opens the one pressed'); b.click('[data-close]');
+  const tm=iso(1); A.apptPut('',{t:'Flight',d:tm,s:'08:00',e:'09:00',al:'1440'},'one'); A.apptPut('',{t:'Quiet',d:tm,s:'08:00',e:'09:00',al:'none'},'one'); A.apptPut('',{t:'Holiday',d:tm,ad:true},'one');
+  const rl=A.remindList(), fl=rl.find(r=>r.title==='Flight');
+  ok(fl&&fl.due===new Date(tm+'T08:00:00').getTime()-864e5&&/tomorrow/.test(fl.body),'its own reminder, a day before');
+  ok(!rl.some(r=>r.title==='Quiet')&&rl.find(r=>r.title==='Holiday').due===new Date(tm+'T09:00:00').getTime(),'or none, and an all day one rings at nine');
+  A.apptPut('',{t:'Daily',d:T0,s:'23:59',e:'00:00',r:{f:'day',n:1}},'one'); const dl=A.remindList().filter(r=>r.title==='Daily');
+  ok(dl.length===15&&new Set(dl.map(r=>r.id)).size===15,'every day of a series rings under an id of its own');
+  A.save(); const again=await boot(b.x.localStorage.getItem('agora_dayplanner_v1'));
+  ok(again.A.apptsOn(tm).length===A.apptsOn(tm).length&&again.A.apptsOn(tm).length===4,'and all of it survives a reload'); again.x.close();
+  const n=Object.keys(A.live.appts).length; A.rollover(); ok(Object.keys(A.live.appts).length===n&&!A.live.carry.length,'none of it ever rolls into the tray');
+  /* overlapping ones stand side by side */
+  A.apptPut('',{t:'P',d:'2027-11-02',s:'09:00',e:'11:00'},'one'); A.apptPut('',{t:'Q',d:'2027-11-02',s:'10:00',e:'10:30'},'one'); A.apptPut('',{t:'R',d:'2027-11-02',s:'11:00',e:'12:00'},'one');
+  ok(A.calItems('2027-11-02').filter(r=>r.title!=='Daily').map(r=>r.lane+'/'+r.of).join()==='0/2,1/2,0/1','two at once share the width, the next has it all');
+  b.x.close();
 }
 
 console.log('— the docs match reality —');

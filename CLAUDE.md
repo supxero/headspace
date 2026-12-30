@@ -43,6 +43,7 @@ This is a single-file day-planner web app. Read this before making changes.
 - Today only keeps meaning today. `rollIfNewDay()` re-centres it with `showDay(today())` when the day turns, whatever day was being looked at, and BOTH directions of the switch go through `showDay(today())` so leaving it lands the week that holds today. Never write `boardOffset` or `stripDay` by hand: the pair is kept in step by `shiftBoard`/`showDay` alone.
 - THE APP NEVER ADDRESSES THE SYNC TABLE (2026-12-29). `cloudGet` and `cloudPut` call the database functions `planner_get` and `planner_put` (`supabase/01-add-key-functions.sql`), which reach only the row under the exact key. Never go back to addressing the table, and never put the sync key in an address. The functions go in before this app version is live.
 - `state.repeats` and `state.times` are top level maps keyed by item id, `{...,at}`, merged by `mergeDated` (later `at` wins). They are NOT fields on the item on purpose: an app that does not know a field drops it from the item at its first merge, and carries an unknown top level key through. Switching off is an entry (`on:false`, `t:''`), never a deleted one.
+- `state.appts` holds appointments, merged by `mergeDated` through `apptNorm`, which is the ONE spelling (absent, never empty): a new field goes in there or it is dropped. An appointment is not a task: no tick, no zone, never in the tray. A repeating one is one entry; a day of it that was changed or removed is an entry of its own under `<id>~<day>` (`sk` for removed), so never write day exceptions into the series. A deleted one keeps its words, with `on` absent, for the Bin. How the calendar is shown is `cal` in the chrome key.
 - A repeating This week item is a new item each Monday, id `<first id>~<monday>`, so two devices make the same one. `repeatsAdd` is called by `rollIfNewDay` only.
 - Ctrl+Z works on whole trees kept by `commit()` (`undoTrack`), memory only. It never touches settings, the words of a note, the sticky, or a note made since, and both stacks are emptied when another device's tree is adopted. Do not relax that: stepping back past an adopt removes somebody else's work.
 - `agora_dayplanner_copies` holds the on-device backups (7 daily, 3 one-off). The planner comes first: `commit()` drops the copies if the browser is out of room. `agora_dayplanner_reminded` is what has already rung. Do not rename either.
@@ -67,7 +68,7 @@ From the project root:
   ```
   cd tests && npm install   # first time only, installs jsdom
   cd ..                     # run from the project root: test.js reads ./index.html
-  node tests/test.js        # expect: RESULT: 1793 passed, 0 failed
+  node tests/test.js        # expect: RESULT: 1857 passed, 0 failed
                             # the suite checks this number itself and tells you when to bump it
   ```
 - Viewport suite (real headless Chrome; run it for anything that touches layout, colour

@@ -215,7 +215,9 @@ function bootstrap(seedJson) {
                                at: Math.round(cx) + ',' + Math.round(cy) });
       }
       if (opts.coarse) {
-        const eff = effSize(el, r);
+        /* a tick box inside its own label is pressed anywhere on the label */
+        const lab = el.type === 'checkbox' && el.closest('label');
+        const eff = effSize(el, lab ? lab.getBoundingClientRect() : r);
         const m = Math.min(eff.w, eff.h);
         /* half a pixel of tolerance: fractional layout rounds 44px to 43.98 */
         if (m < (opts.minTarget || 44) - 0.5) {
@@ -380,7 +382,9 @@ function bootstrap(seedJson) {
       const ALLOWED = '.badge,.col.today,.box,.sbox,#qb,.fadd button,.mrow button.pri,.rp,' +
         '.cell.today,.cell.today .n,#strip button.istoday,.hdow.now,.bar.now,.allok,.pday.today,.dotm,' +
         '.navbtn.on,.navbtn.on .em,.navbtn.on .em *,#fpanel .frow:not(.done) .ftxt,#fpanel .frow:not(.done) .ftxt *,' +
-        '.traydot';
+        '.traydot,' +
+        /* 2026-12-30: the sun in the chosen logo, today's date and the line that marks now */
+        '.mark .sun,.tgday.today .tgdate,.tgday.today .tgdate b,.lday .tgdate.now,.tgnow';
       if (redTriplet) {
         const seen = {};
         for (const el of document.querySelectorAll('*')) {
@@ -1278,6 +1282,26 @@ async function runProfile(browser, base, prof) {
   /* ---- G. calendar ---- */
   await flow('calendar', async () => {
     await act({ css: '.navbtn[data-action="view"][data-v="calendar"]' });
+    /* the hours first: it is what the calendar opens on */
+    await page.waitForSelector('.tgcol');
+    await page.evaluate(d => { const P = v => window.A.apptPut('', v, 'one');
+      P({ t: 'Standup', d, s: '09:00', e: '10:00', r: { f: 'day', n: 1 } });
+      P({ t: 'Dentist', d, s: '14:00', e: '15:30', p: 'Main Street', c: 'rose' });
+      P({ t: 'Call', d, s: '14:30', e: '15:30', c: 'teal' });
+      P({ t: 'Trip', d, ad: true, c: 'amber' });
+      window.A.save(); window.A.render(); }, today);
+    for (const m of ['day', 'week', 'list']) {
+      await act({ css: '.calbar [data-action="cal-mode"][data-m="' + m + '"]' });
+      await sleep(80);
+      await audit('calendar-' + m);
+    }
+    await act({ css: '[data-action="appt-new"]' });
+    await page.waitForSelector('#apptModal');
+    await page.select('#rpPre', 'twice');
+    await sleep(80);
+    await audit('appointment-form', { root: '#modalRoot .modal' });
+    await act({ css: '#apptModal [data-close]' });
+    await act({ css: '.calbar [data-action="cal-mode"][data-m="month"]' });
     await page.waitForSelector('.calgrid');
     await act({ css: '[data-action="cal-nav"][data-d="1"]' });
     let o = await A(() => window.A.state.settings.calOffset);
@@ -1744,7 +1768,7 @@ async function runProfile(browser, base, prof) {
                  svg: !!(u && u.querySelector('svg')) && !!(r && r.querySelector('svg')),
                  un: (u && u.getAttribute('aria-label') || '').trim(),
                  rn: (r && r.getAttribute('aria-label') || '').trim(),
-                 first: document.querySelector('#noteTools .ntb') === u,
+                 first: document.querySelector('#noteTools .ntb:not(.ntfold)') === u,
                  rpe: r && getComputedStyle(r).pointerEvents };
       });
       /* a clean body and a fresh history */
