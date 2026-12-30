@@ -28,8 +28,8 @@ try{
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Headspace">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,6 +74,7 @@ try{
   --northfocus:#5F86A6; --northfocus-rgb:95,134,166;
   --grad:linear-gradient(135deg,#2F4156,#5F86A6);          /* text-safe */
   --gradf:linear-gradient(135deg,#2F4156,#5F86A6 55%,#8FB6D8); /* decorative */
+  --logobg:linear-gradient(135deg,#243A5E,#4A7296); --logoline:#EDF4FA; --logosun:#9CCBEA; /* the mark; the icon files are drawn from these */
   --ring1:#2F4156; --ring2:#5F86A6; --ring3:#8FB6D8;       /* the progress ring's stops */
   --r:14px; --r2:10px;
   --shadow:0 1px 2px rgba(36,58,94,.09),0 8px 22px rgba(36,58,94,.08);
@@ -154,6 +155,7 @@ try{
   --northfocus:#40404A; --northfocus-rgb:64,64,74;
   --grad:linear-gradient(135deg,#E8443C,#E8443C);
   --gradf:linear-gradient(135deg,#E9E9EC,#E9E9EC);
+  --logobg:linear-gradient(135deg,#E9E9EC,#E9E9EC); --logoline:#212126; --logosun:#E8443C;
   --ring1:#E8443C; --ring2:#E8443C; --ring3:#E8443C;
   --shadow:0 0 rgba(0,0,0,0);
   --ink-rgb:233,233,236; --shd-rgb:0,0,0;
@@ -202,8 +204,10 @@ select option{background:var(--pearl);color:var(--txt)}
 .brandbtn{display:flex;align-items:center;gap:8px;text-align:left;padding:0;border-radius:12px}
 @media (hover:hover){ .brandbtn:hover .brand{color:var(--denim)} }
 .brandbtn:active{transform:scale(.97)}
-.mark{width:34px;height:34px;border-radius:11px;background:var(--gradf);flex:none;display:grid;place-items:center;box-shadow:0 6px 18px rgba(var(--shd-rgb),.28)}
-.mark i{width:11px;height:11px;border-radius:50%;background:var(--cloud);display:block}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--logobg);flex:none;box-shadow:0 6px 18px rgba(var(--shd-rgb),.28)}
+.mark svg{display:block;width:100%;height:100%}
+.mark .sun{fill:var(--logosun)}
+.mark .ln{fill:none;stroke:var(--logoline);stroke-width:5;stroke-linecap:round}
 .brand{font-family:var(--fd);font-weight:700;font-size:19px;letter-spacing:-.015em;line-height:1.1}
 .brand span{display:block;font-family:var(--fbx);font-weight:600;font-size:12px;color:var(--txt);}
 .savebadge{font-size:12px;color:var(--teal);background:rgba(var(--teal-rgb),.14);border:1px solid rgba(var(--teal-rgb),.34);padding:4px 8px;border-radius:99px;white-space:nowrap;align-self:center;margin-left:auto}
@@ -1293,7 +1297,7 @@ select option{background:var(--pearl);color:var(--txt)}
   <aside id="rail">
     <div class="brandrow">
       <button class="brandbtn" data-action="home" title="Back to the board" aria-label="Headspace, back to the board">
-        <div class="mark"><i></i></div>
+        <div class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="sun" d="M19 29.5a13 13 0 0 1 26 0z"/><path class="ln" d="M13 37.5h38M21 46.5h22"/></svg></div>
         <div class="brand">Headspace<span>Day planner</span></div>
       </button>
       <button id="railcollapse" data-action="railcollapse" title="Hide sidebar" aria-label="Hide sidebar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="1.6"/><path d="M6.4 2.8v10.4"/><path d="M11.2 6.4 9.6 8l1.6 1.6"/></svg></button>

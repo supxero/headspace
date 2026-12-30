@@ -3923,7 +3923,7 @@ console.log('— themes: one variable set, no hardcoded colour, red confined —
     'mono re-declares '+monoVars.length+' variables and invents none of its own ('+orphan.join(',')+')');
   const CORE=['bg','canvas','panel','panel2','card','cloud','pearl','tasktile','line','line2',
     'txt','mut','mut2','navy','denim','ocean','teal','must','should','extra','done','today',
-    'on','onpri','grad','gradf','shadow','scrim','railbg','bgfx','traybg','sheen',
+    'on','onpri','grad','gradf','logobg','logoline','logosun','shadow','scrim','railbg','bgfx','traybg','sheen',
     'ink-rgb','shd-rgb','denim-rgb','teal-rgb','today-rgb','pearl-rgb'];
   const missing=CORE.filter(v=>!monoVars.includes(v));
   ok(missing.length===0,'the mono block covers every core role ('+missing.join(',')+')');
@@ -3943,7 +3943,8 @@ console.log('— themes: one variable set, no hardcoded colour, red confined —
      nav accent added NOTHING here: it reuses --today, so mono gets its red and
      cloud blue its teal from one variable. Anything else red is still a failure. */
   const redDecls=[...monoClean.matchAll(/--([a-z0-9-]+)\s*:[^;]*#E8443C/gi)].map(m=>m[1]);
-  const allowedRed=['done','today','grad','ring1','ring2','ring3','north'];
+  /* 2026-12-30: --logosun joined, the sun in the owner's chosen mark. */
+  const allowedRed=['done','today','grad','ring1','ring2','ring3','north','logosun'];
   ok(redDecls.length>0&&redDecls.every(v=>allowedRed.includes(v)),
     'red backs only completion, today, the primary action and the north statements ('+redDecls.join(',')+')');
   const redRgb=[...monoClean.matchAll(/--([a-z0-9-]+)\s*:[^;]*232\s*,\s*68\s*,\s*60/g)].map(m=>m[1]);

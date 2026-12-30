@@ -957,3 +957,7 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 - **Fixed.** Enter in a step field keeps the field; a dragged card lands where the bar shows.
 - **Added.** Weekly repeats and Last week; times read off the end of a typed task; reminders; Ctrl+Z and Ctrl+Y; backups on the device; Ask, switched off.
 - **Known limits.** A closed device's reminder list is the one it last sent, so a task ticked on the laptop can still ring on a phone that has not been opened since. Reminders on an iPhone need the app on the home screen. Closed app delivery was measured in desktop Chrome on 2026-12-29: on screen three seconds after the minute. A real phone has not been tested.
+
+## 24. The mark (2026-12-30)
+
+- A sun over two lines replaces the dot, in the app and in every icon file. The icons were still the neon art of an older design. The colours are `--logobg`, `--logoline` and `--logosun` in each theme; the icon files use the Cloud blue set.

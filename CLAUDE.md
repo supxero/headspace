@@ -7,7 +7,7 @@ This is a single-file day-planner web app. Read this before making changes.
 - It is also an installable PWA. The extra files make that work:
   - `manifest.webmanifest` — app name, icons, theme colours.
   - `sw.js` — offline cache. Has a `CACHE` version constant near the top.
-  - `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` — home-screen icons.
+  - `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` — home-screen icons, the same mark as `.mark` in `index.html`. If the art changes, raise the `?v=` on every reference or installed apps keep the old one.
 - Hosted free on GitHub Pages. Pushing to the `master` branch redeploys it.
 
 ## Hard rules (do not break these)
