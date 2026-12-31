@@ -5812,6 +5812,24 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   b.x.close();
 }
 
+console.log('— the connector —');
+{
+  /* functions/mcp works out repeats and free time with the app's own code, copied. If a rule
+     changes here and not there, Claude would answer with a different calendar than the screen */
+  const src=fs.readFileSync('./supabase/functions/mcp/index.ts','utf8').replace(/\r/g,''), app=html.replace(/\r/g,'');
+  const copy=src.split('tests/test.js fails when the two differ. */\n')[1].split('/* END OF THE COPY */')[0];
+  const have=new Set(app.split('\n')), off=copy.split('\n').filter(l=>l&&!have.has(l));
+  ok(copy.length>4000&&!off.length,'the copied rules are the app\'s, letter for letter: '+off.join(' | ').slice(0,200));
+  const fns=copy.split(/\n(?=function |const )/).filter(f=>f.startsWith('function '));
+  ok(fns.length>8&&fns.every(f=>app.includes(f.trim())),'and whole, not line by line');
+  const page=fs.readFileSync('./connect.html','utf8'), list=s=>(s.match(/\/\^http.*?\$\//g)||[]).join();
+  ok(list(page).length>100&&list(page)===list(src),'the page and the server send people back to the same places only');
+  ok(!/#fff\b|#ffffff|rgb\(255/i.test(page)&&!/\u2014/.test(page),'no pure white and no em dash on the connect page');
+  const meta=JSON.parse(fs.readFileSync('./.well-known/oauth-authorization-server','utf8')), at=page.match(/SERVER='([^']+)'/)[1];
+  ok(meta.issuer===page.match(/SITE='([^']+)'/)[1]&&meta.token_endpoint===at+'/token'&&meta.registration_endpoint===at+'/register','the sign in file names the same server');
+  ok(/connect\\\.html/.test(fs.readFileSync('./sw.js','utf8'))&&/href="connect\.html"/.test(html),'the page is linked from Sync and never kept offline');
+}
+
 console.log('— the docs match reality —');
 {
   /* The expected count in CLAUDE.md has drifted twice. Rather than a generator nobody

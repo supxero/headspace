@@ -1,7 +1,7 @@
 /* Headspace day planner — offline cache.
    BUMP THIS VERSION whenever you upload a new index.html,
    otherwise phones keep serving the old copy from cache. */
-const CACHE = 'headspace-v60';
+const CACHE = 'headspace-v61';
 const FILES = ['./','./index.html','./manifest.webmanifest',
                './icon-180.png?v=3','./icon-192.png?v=3','./icon-512.png?v=3','./icon-512-maskable.png?v=3'];
 
@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   /* cloud sync talks to Supabase. Never cache that, and never answer it from the
      cache, or an offline read would come back as the index page instead of data. */
   if (/\.supabase\.co$/.test(new URL(e.request.url).hostname)) return;
+  /* the page that connects Claude is sent there with a request in its address: never kept */
+  if (/\/connect\.html$/.test(new URL(e.request.url).pathname)) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {

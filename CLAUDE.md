@@ -49,6 +49,7 @@ This is a single-file day-planner web app. Read this before making changes.
 - Ctrl+Z works on whole trees kept by `commit()` (`undoTrack`), memory only. It never touches settings, the words of a note, the sticky, or a note made since, and both stacks are emptied when another device's tree is adopted. Do not relax that: stepping back past an adopt removes somebody else's work.
 - `agora_dayplanner_copies` holds the on-device backups (7 daily, 3 one-off). The planner comes first: `commit()` drops the copies if the browser is out of room. `agora_dayplanner_reminded` is what has already rung. Do not rename either.
 - `PUSH_ON` is true since v55, `ASK_ON` ships false. Turn one on only when its server side is deployed (`supabase/03-reminders.sql` with `functions/remind`; `supabase/04-ask.sql` with `functions/ask` and its two settings). Ask sends titles only, never note bodies or steps, and no key ever goes in the page.
+- THE CONNECTOR (`connect.html`, `.well-known/oauth-authorization-server`, `supabase/05-connect.sql`, `supabase/functions/mcp`) lets a person's Claude read their planner and add appointments. It can never edit or delete: no tool and no database function for it exists, keep it so. `connect_add` puts one key into `appts` and touches nothing else, so it cannot overwrite a planner. Its rules for repeats are COPIED from `index.html`; after changing one of those functions, copy it again and redeploy, a test compares them. Where a person may be sent back to is a fixed list, in the page and the server both.
 - A render must not create what it draws. `day()` creates the day it returns; `dayRead()` is the read-only shape for anything that is only looking (`renderCal`'s day panel was growing the planner by one empty day per click).
 - A slot a render can empty must carry its spacing on `:not(:empty)`, or it holds a band of canvas open in every view that does not draw it. All five keep it now: `#tray`, `#habits`, `#weekMobile`, `#boardnav`, and `#strip` (which stays `display:none` while empty rather than taking a margin). A test enforces it.
 - The sticky note is ONE synced block, `state.sticky = {text, at}`, not an item: the stamp is written AT the keystroke together with the text (never let those two separate, or the debounce race from Section 5 of REVIEW.md comes back), it merges whole by later `at`, and its `<textarea>` is static markup that no render may rebuild. Two devices editing it concurrently keep the later text whole; that limit is documented, not solved.
@@ -69,7 +70,7 @@ From the project root:
   ```
   cd tests && npm install   # first time only, installs jsdom
   cd ..                     # run from the project root: test.js reads ./index.html
-  node tests/test.js        # expect: RESULT: 1861 passed, 0 failed
+  node tests/test.js        # expect: RESULT: 1867 passed, 0 failed
                             # the suite checks this number itself and tells you when to bump it
   ```
 - Viewport suite (real headless Chrome; run it for anything that touches layout, colour

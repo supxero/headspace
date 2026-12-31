@@ -978,3 +978,10 @@ Asked for by the owner: a layout and polish pass, plus five ideas from their own
 ## 27. Monochrome by default (2026-12-30)
 
 - A device that never chose a theme now gets Monochrome; a stored choice of either is kept. The manifest and the first paint are dark to match. The Monochrome mark (light grey, dark lines, red sun) is the official logo, so every icon file is drawn from the Monochrome set now, whatever theme is on; this replaces the note in Section 24.
+
+## 28. Headspace as a connector (2026-12-31)
+
+- **What it is.** A person adds Headspace to their own Claude, presses Allow on `connect.html`, and can then ask about their schedule, free time, tasks and notes, and add appointments. Each connection reaches one planner. ChatGPT is on the list too, untested.
+- **How it is kept safe.** OAuth with PKCE; codes last five minutes and work once; access an hour; tokens stored as hashes; the sync key is only ever sent to Headspace's own server. Adding is a choice on the page. 50 adds a day.
+- **An add can lose a race.** A device that read the planner just before an add writes its own copy over it, and unlike two devices nobody else holds the add. So adds are remembered for ten minutes and put back when the id is missing. A deleted appointment keeps its id, so a deletion is never undone.
+- **Known limits.** The time zone is the one of the device that pressed Allow. A device that is offline has not sent its latest changes, so Claude does not see them yet. A changed sync key means connecting again.

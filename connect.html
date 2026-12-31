@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="mono">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070708">
+<title>Connect Headspace</title>
+<link rel="icon" href="icon-192.png?v=3">
+<script>
+/* Where a person lets Claude or ChatGPT use their planner. The app sends them here with a
+   request in the address; without one, this page shows how to connect and what is connected.
+   The sync key is read from this device or typed here, and goes only to Headspace's own server
+   (supabase/functions/mcp), never to the AI app. */
+if(window.top!==window.self) document.documentElement.style.display='none';
+try{ if(localStorage.getItem('agora_dayplanner_theme')==='sky') document.documentElement.removeAttribute('data-theme') }catch(e){}
+</script>
+<style>
+:root{--bg:#CFE3F1;--card:#EDF4FA;--line:#9BBBD4;--txt:#14293F;--mut:#41627F;--pri:#243A5E;--onpri:#EDF4FA;--bad:#8E2F2A;
+  --logobg:#243A5E;--logoline:#EDF4FA;--logosun:#9CCBEA;--scheme:light}
+:root[data-theme="mono"]{--bg:#070708;--card:#212126;--line:#5A5A66;--txt:#E9E9EC;--mut:#B4B4BC;--pri:#E9E9EC;--onpri:#151518;--bad:#F0938D;
+  --logobg:#E9E9EC;--logoline:#212126;--logosun:#E8443C;--scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:var(--scheme)}
+body{margin:0;min-height:100dvh;padding:24px 16px;background:var(--bg);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center}
+main{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.mark{display:block;width:48px;height:48px;margin-bottom:16px;border-radius:14px;background:var(--logobg)}
+.sun{fill:var(--logosun)}.ln{fill:none;stroke:var(--logoline);stroke-width:5;stroke-linecap:round}
+h1{font:700 26px/1.2 'Space Grotesk',Inter,system-ui,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 16px/1.3 'Space Grotesk',Inter,system-ui,sans-serif;margin:24px 0 8px}
+p{margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:4px 0}
+label{display:block}
+.lbl{font-size:14px;font-weight:600;margin-bottom:4px}
+input[type=password],input[type=text]{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:16px Inter,system-ui,sans-serif}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;margin-bottom:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--pri);flex:none}
+.row{display:flex;gap:8px;margin-top:16px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--txt);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+button.pri{flex:1;background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.say{min-height:0;margin:12px 0 0;color:var(--bad)}
+.say:empty{display:none}
+.one{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="sun" d="M19 29.5a13 13 0 0 1 26 0z"/><path class="ln" d="M13 37.5h38M21 46.5h22"/></svg>
+  <div id="ask" hidden>
+    <h1 id="askh"></h1>
+    <p>Only allow this if you just started it yourself in <span class="app"></span>.</p>
+    <p class="lbl">It can</p>
+    <ul><li>Read your appointments, tasks and notes</li><li>Find your free time</li></ul>
+    <p class="lbl">It cannot</p>
+    <ul><li>Change or delete anything you have</li><li>See your sync key</li></ul>
+    <label class="check"><input type="checkbox" id="add" checked><span>Let it add new appointments</span></label>
+    <p class="mut">What it reads goes to <span class="app"></span> to answer you. You can disconnect it here at any time.</p>
+    <div class="keybox" hidden><label class="lbl" for="key">Your Headspace sync key</label>
+      <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="mut">In Headspace, open Sync and press Copy key. If there is no key yet, press Generate, then Use this key.</p></div>
+    <div class="row"><button id="no">Cancel</button><button id="yes" class="pri">Allow</button></div>
+    <p class="say" id="say" role="alert"></p>
+  </div>
+  <div id="home" hidden>
+    <h1>Use Headspace in Claude</h1>
+    <p>Ask Claude things like "When am I free on Thursday?" or "Add a meeting on the 1st and 15th at 2pm".</p>
+    <ol><li>Copy the address below.</li><li>In Claude, open Settings, then Connectors, and add a custom connector.</li><li>Paste the address, then press Connect.</li><li>You come back here to press Allow.</li></ol>
+    <label class="lbl" for="addr">Connector address</label>
+    <input type="text" id="addr" readonly>
+    <div class="row"><button id="copy" class="pri">Copy address</button></div>
+    <h2>Connected to this planner</h2>
+    <div class="keybox" hidden><label class="lbl" for="key2">Your Headspace sync key</label>
+      <input type="password" id="key2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="row"><button id="show">Show connections</button></div></div>
+    <div id="apps"></div>
+    <p class="say" id="say2" role="alert"></p>
+    <p style="margin:16px 0 0"><a href="./">Open Headspace</a></p>
+  </div>
+  <div id="bad" hidden>
+    <h1>This link does not work</h1>
+    <p>It is not complete, or it is not from Claude or ChatGPT. Nothing was connected. Go back and press Connect again.</p>
+  </div>
+</main>
+<script>
+const SERVER='https://yldpazejxahvvhernprq.supabase.co/functions/v1/mcp', SITE='https://headspace-eight.vercel.app';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* the same list the server keeps, so Cancel can never send anybody anywhere else */
+const APPS=[['Claude',/^https:\/\/claude\.(ai|com)\/api\/mcp\/auth_callback$/],
+  ['ChatGPT',/^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[\w-]{1,100})$/],
+  ['Claude Code',/^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}\/callback$/]];
+const q=Object.fromEntries(new URLSearchParams(location.search));
+let saved=''; try{ saved=localStorage.getItem('agora_dayplanner_synckey')||'' }catch(e){}
+const show=id=>{ $('#'+id).hidden=false };
+$$('.keybox').forEach(x=>{ x.hidden=!!saved });
+async function call(what,body){
+  let r; try{ r=await fetch(SERVER+what,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}) }
+  catch(e){ throw new Error('No connection right now. Please try again.') }
+  const j=await r.json().catch(()=>({}));
+  if(r.ok) return j;
+  throw new Error(j.error==='no_planner'?'No planner is saved under that key. Check it in Headspace, under Sync.':
+    j.error==='no_key'?'Paste your sync key first.':j.error==='invalid_request'?'This link is not complete. Go back and press Connect again.':'Something went wrong. Please try again.');
+}
+if(q.redirect_uri||q.client_id||q.response_type){
+  const app=(APPS.find(a=>a[1].test(q.redirect_uri||''))||[])[0];
+  if(!app||q.response_type!=='code'||q.code_challenge_method!=='S256'||!q.code_challenge||!q.client_id) show('bad');
+  else{
+    document.title='Connect '+app+' to Headspace';
+    $('#askh').textContent='Let '+app+' use your planner?';
+    $$('.app').forEach(x=>{ x.textContent=app });
+    show('ask');
+    $('#no').onclick=()=>{ const u=new URL(q.redirect_uri); u.searchParams.set('error','access_denied'); u.searchParams.set('iss',SITE);
+      if(q.state) u.searchParams.set('state',q.state); location.replace(u.href) };
+    $('#yes').onclick=async()=>{
+      const b=$('#yes'); b.disabled=true; b.textContent='Connecting'; $('#say').textContent='';
+      try{
+        const r=await call('/allow',{key:$('#key').value.trim()||saved,add:$('#add').checked,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+          client_id:q.client_id,redirect_uri:q.redirect_uri,response_type:q.response_type,code_challenge:q.code_challenge,
+          code_challenge_method:q.code_challenge_method,state:q.state,resource:q.resource});
+        if(!String(r.to).startsWith(q.redirect_uri+'?')) throw new Error('Something went wrong. Please try again.');
+        location.replace(r.to);
+      }catch(e){ $('#say').textContent=e.message; b.disabled=false; b.textContent='Allow'; $$('.keybox').forEach(x=>{ x.hidden=false }) }
+    };
+  }
+}else{
+  show('home'); $('#addr').value=SERVER;
+  $('#copy').onclick=async()=>{ $('#addr').select(); try{ await navigator.clipboard.writeText(SERVER) }catch(e){ document.execCommand('copy') }
+    $('#copy').textContent='Copied'; setTimeout(()=>{ $('#copy').textContent='Copy address' },2000) };
+  const key=()=>$('#key2').value.trim()||saved, day=v=>new Date(v).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+  const draw=list=>{
+    $('#apps').innerHTML=list.length?'':'<p class="mut">Nothing is connected.</p>';
+    list.forEach(a=>{
+      const row=document.createElement('div'), t=document.createElement('div'), b=document.createElement('button'), m=document.createElement('div');
+      row.className='one'; m.className='mut'; t.textContent=a.app; m.textContent=(a.can_add?'Can read and add':'Can only read')+'. Last used '+day(a.used);
+      t.append(m); b.textContent='Disconnect'; b.setAttribute('aria-label','Disconnect '+a.app);
+      b.onclick=()=>get('/drop',{id:a.id}); row.append(t,b); $('#apps').append(row);
+    });
+  };
+  const get=async(what,more)=>{ $('#say2').textContent=''; try{ draw((await call(what,Object.assign({key:key()},more))).apps) }catch(e){ $('#say2').textContent=e.message } };
+  $('#show').onclick=()=>get('/list');
+  if(saved) get('/list');
+}
+</script>
+</body>
+</html>

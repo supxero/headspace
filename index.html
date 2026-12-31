@@ -459,6 +459,7 @@ select option{background:var(--pearl);color:var(--txt)}
 #boardnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #boardnav:not(:empty){margin-bottom:12px}
 .nbtn{padding:8px 12px;border-radius:9px;font-size:13px;color:var(--navy);border:1px solid var(--line);background:var(--pearl);transition:.15s;font-weight:500}
+a.nbtn{text-decoration:none}
 .nbtn:active{background:var(--navy);border-color:var(--navy);color:var(--on)}
 .nbtn:hover{color:var(--navy);border-color:var(--line2)}
 .nbtn.solid{background:var(--navy);border-color:rgba(var(--cloud-rgb),.32);color:var(--on)}
@@ -2540,6 +2541,8 @@ function syncBody(){
     'in the toast if you did not mean it.</p>'+
     '<p class="synchint">Anyone holding this key can read and change your planner, so treat it like a password. '+
     'Export still works as a plain file backup.</p>'+
+    '<p class="synchint">Claude can answer questions about your schedule and add appointments from a chat.</p>'+
+    '<div class="syncrow"><a class="nbtn" href="connect.html" target="_blank" rel="noopener">Use Headspace in Claude</a></div>'+
     '<div class="mrow">'+
       (sync.key?'<button data-action="sync-forget">Disconnect</button>':'')+
       '<button class="pri" data-action="mclose" data-close="1">Done</button>'+
