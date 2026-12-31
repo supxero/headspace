@@ -792,8 +792,8 @@ ok(mustNow().join()==='by button','and the task is added');
 console.log('— menu reach on phones —');
 {
   const foot=q('.railfoot'), labels=[...foot.children].map(b=>b.textContent);
-  ok(labels.map(t=>t.replace(/ · \d+$/,'')).join(',')==='Help,Sync,Export,Import,Bin,Backups,Reminders,Theme',
-    'Help, Sync, Export, Import, Bin, Backups, Reminders and Theme all live in the rail foot');
+  ok(labels.map(t=>t.replace(/ · \d+$/,'')).join(',')==='Help,Sync,Export,Import,Bin,Backups,Reminders,Theme,Updates',
+    'Help, Sync, Export, Import, Bin, Backups, Reminders, Theme and Updates all live in the rail foot');
   ok(foot.parentElement.classList.contains('railhide'),'they sit inside the collapsible menu');
   const css=q('style').textContent;
   ok(/@media \(max-width:900px\)[\s\S]*#rail \.railfoot\{order:-1/.test(css),
@@ -5810,6 +5810,18 @@ console.log('— search, folds and toggles: 2026-12-28 —');
   A.apptPut('',{t:'P',d:'2027-11-02',s:'09:00',e:'11:00'},'one'); A.apptPut('',{t:'Q',d:'2027-11-02',s:'10:00',e:'10:30'},'one'); A.apptPut('',{t:'R',d:'2027-11-02',s:'11:00',e:'12:00'},'one');
   ok(A.calItems('2027-11-02').filter(r=>r.title!=='Daily').map(r=>r.lane+'/'+r.of).join()==='0/2,1/2,0/1','two at once share the width, the next has it all');
   b.x.close();
+}
+
+console.log('— updates —');
+{
+  const before=JSON.stringify(S()); click('.railfoot [data-action="updates"]');
+  const list=qa('#updModal .upd'), vs=[...doc.querySelectorAll('#updModal .updh span')].map(x=>x.textContent.match(/\d+/g).map(Number));
+  ok(JSON.stringify(S())===before,'looking at the updates changes nothing in the planner');
+  ok(+fs.readFileSync('./sw.js','utf8').match(/headspace-v(\d+)/)[1]===vs[0][0],'the newest line is the version being shipped: add one to UPDATES with every release');
+  ok(/now$/.test(q('#updModal .upd.now .updh span').textContent)&&/the start$/.test(list[list.length-1].querySelector('.updh span').textContent),'it runs from now back to the start');
+  const all=vs.flatMap(v=>v.length>1?Array.from({length:v[1]-v[0]+1},(_,i)=>v[1]-i):v);
+  ok(all[all.length-1]===8&&all.every((v,i)=>v===all[0]-i),'and no version is missing on the way: '+all.join());
+  ok(!/\u2014/.test(q('#updModal').textContent),'no em dash'); click('#updModal .pri'); ok(!q('#updModal'),'Done closes it');
 }
 
 console.log('— the connector —');

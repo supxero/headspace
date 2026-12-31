@@ -61,7 +61,7 @@ This is a single-file day-planner web app. Read this before making changes.
 
 ## After ANY change to index.html
 1. Run the tests (see below). They must stay green.
-2. Bump the cache version in `sw.js` (e.g. `headspace-v8` -> `headspace-v9`). Skipping this makes installed phones keep serving the old copy. This is the single most common mistake.
+2. Add a line at the top of `UPDATES` in `index.html` in plain words: people read it under Updates in the menu, and a test holds it to the version in `sw.js`. Bump the cache version in `sw.js` (e.g. `headspace-v8` -> `headspace-v9`). Skipping this makes installed phones keep serving the old copy. This is the single most common mistake.
 3. Commit with a short message and push to `master`.
 
 ## Running the tests
@@ -70,7 +70,7 @@ From the project root:
   ```
   cd tests && npm install   # first time only, installs jsdom
   cd ..                     # run from the project root: test.js reads ./index.html
-  node tests/test.js        # expect: RESULT: 1867 passed, 0 failed
+  node tests/test.js        # expect: RESULT: 1873 passed, 0 failed
                             # the suite checks this number itself and tells you when to bump it
   ```
 - Viewport suite (real headless Chrome; run it for anything that touches layout, colour

@@ -1053,6 +1053,16 @@ a.nbtn{text-decoration:none}
 .modal h3{font-family:var(--fd);font-size:19px;font-weight:600;margin:0 0 12px;letter-spacing:-.02em;color:var(--navy)}
 .modal p{font-size:14px;color:var(--mut);margin:0 0 12px;line-height:1.55}
 .modal p b{color:var(--txt)}
+.updlist{max-height:52vh;overflow-y:auto;padding-right:12px;margin-bottom:16px}
+.updlist h4{font-family:var(--fbx);font-size:13px;font-weight:600;color:var(--mut);margin:16px 0 8px}
+.updlist h4:first-child{margin-top:0}
+.upd{border-left:2px solid var(--line2);padding:4px 0 12px 16px}
+.upd.now{border-left-color:var(--txt)}
+.updh{display:flex;gap:12px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--txt)}
+.updh b{font-weight:600}
+.updh span{flex:none;font-size:12px;color:var(--mut2)}
+.upd ul{margin:4px 0 0;padding-left:16px;font-size:13px;color:var(--mut)}
+.upd li{margin:2px 0}
 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .mrow button{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--navy);background:var(--panel)}
 .mrow button.pri{background:var(--grad);color:var(--onpri);border-color:transparent}
@@ -1450,6 +1460,7 @@ a.nbtn{text-decoration:none}
         <button data-action="backups">Backups</button>
         <button data-action="remind">Reminders</button>
         <button data-action="themes">Theme</button>
+        <button data-action="updates">Updates</button>
       </div>
     </div>
   </aside>
@@ -5936,6 +5947,7 @@ document.addEventListener('click',e=>{
     case 'bin-empty-yes': emptyBinNow(); return;
 
     case 'help': helpModal(); return;
+    case 'updates': updatesModal(); return;
     case 'remind': remindModal(); return;
     case 'remind-toggle': remindToggle(); return;
     case 'ask': askGo(); return;
@@ -6521,6 +6533,50 @@ function confirmTabDelete(f){
     '<div class="mrow"><button data-action="mclose" data-close="1">Keep the tab</button>'+
     '<button class="pri" data-action="float-del-move" data-fid="'+f.id+'">Move tasks out, then delete</button></div>'+
     '</div></div>';
+}
+/* ================= updates =================
+   HOW HEADSPACE GOT HERE, newest first: [version, day, what it was, details]. Written for the
+   people using it, from the project's own history. EVERY RELEASE ADDS A LINE AT THE TOP, and a
+   test holds that line to the version in sw.js. Nothing older than v8 was ever saved. */
+const UPDATES=[
+  ["62","2026-12-31","See how Headspace got here",["Updates, in the menu, lists every step from the first saved version to now"]],
+  ["61","2026-12-31","Use Headspace in Claude",["Ask Claude about your schedule, your free time and your notes","Claude can add appointments, and can never change or delete anything"]],
+  ["60","2026-12-30","Calendar always opens on this month",[]],
+  ["59","2026-12-30","Monochrome is the standard look",["The Monochrome logo is the official one","Cloud blue is still there under Theme"]],
+  ["58","2026-12-30","Appointments",["Set a start and end time, or a whole day","Repeats: every week, once or twice a month, or a pattern of your own","Day, Week, Month and Schedule views","A closed sticky note shows its text on one line","The Notes formatting bar folds away"]],
+  ["57","2026-12-30","A new logo: the sun over two lines",[]],
+  ["55 and 56","2026-12-29","Reminders when the app is closed",[]],
+  ["54","2026-12-29","Times, reminders and backups",["Type \"Call Ernest 3pm\" and the time is set","Weekly tasks can come back every Monday","Ctrl+Z undoes, and a backup is kept every day","Drag a task to an exact spot"]],
+  ["53","2026-12-28","Search, and a calmer layout",["One box finds tasks and notes, and adds new ones","The sticky note has a place of its own and no longer covers tasks","Double click a task to rename it"]],
+  ["51 and 52","2026-08-18","Finished tasks stay finished",["A ticked task can no longer end up in the carry-over tray","Two windows open at once no longer overwrite each other"]],
+  ["50","2026-08-17","The carry-over tray folds into one bar",[]],
+  ["49","2026-08-16","Today only: the board with just today on it",[]],
+  ["42 to 48","2026-08-13","Tidier Notes and less text on screen",["More room beside the note you are writing","Labels that said nothing useful were removed"]],
+  ["37 to 41","2026-08-12","Note folders and the sticky note",["Group notes in folders","One sticky note, shared by all your devices","True north stands out on a light panel"]],
+  ["36","2026-08-12","A sidebar you can hide",[]],
+  ["33 to 35","2026-08-12","Safer, faster writing",["Notes stopped losing words typed during a sync","Undo and redo in Notes","Press Enter to add one task after another"]],
+  ["32","2026-08-10","The Monochrome theme",[]],
+  ["29 to 31","2026-08-10","Bold, lists and highlights in Notes",[]],
+  ["27 and 28","2026-08-10","True north",["The Focus list became a statement to keep in sight","Notes got search and pinned notes"]],
+  ["25 and 26","2026-08-10","Notes",["A place to write, beside the board","Drag Free Floating tabs into any order"]],
+  ["22 to 24","2026-08-10","Habits and This week",["Tick habits day by day","A list for things to do sometime this week"]],
+  ["21","2026-08-10","Date and list pickers that match the app",[]],
+  ["18 to 20","2026-08-10","The Bin",["Deleted things wait 30 days before they go","Changes made on two devices combine more safely"]],
+  ["14 to 17","2026-08-09","Carry-over fixed",["Unfinished tasks move on at midnight, even when the app stays open","A button moves a task back a day"]],
+  ["10 to 13","2026-08-08","Sync between devices",["The same planner on your phone and computer","What you add on each device is kept"]],
+  ["8 and 9","2026-08-06","The first saved Headspace",["The board with Prio 0, Prio 1 and Extra","Calendar, Free Floating, Focus, steps and the carry-over tray","Works offline and installs like an app"]]
+];
+function updatesModal(){
+  let day='';
+  const rows=UPDATES.map((u,i)=>{
+    const d=new Date(u[1]+'T12:00:00'), head=u[1]===day?'':'<h4>'+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+'</h4>'; day=u[1];
+    return head+'<div class="upd'+(i?'':' now')+'"><div class="updh"><b>'+esc(u[2])+'</b><span>v'+esc(u[0])+(i?i===UPDATES.length-1?', the start':'':', now')+'</span></div>'+
+      (u[3].length?'<ul>'+u[3].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>';
+  }).join('');
+  $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal" id="updModal"><h3>Updates</h3>'+
+    '<p>How Headspace grew, from the newest version back to the first one saved.</p>'+
+    '<div class="updlist" tabindex="0" role="region" aria-label="All updates">'+rows+'</div>'+
+    '<div class="mrow"><button class="pri" data-action="mclose" data-close="1">Done</button></div></div></div>';
 }
 function helpModal(){
   $('#modalRoot').innerHTML='<div class="mback" data-action="mclose"><div class="modal">'+

@@ -2025,6 +2025,19 @@ async function runProfile(browser, base, prof) {
     if (narrow) await act('#railtoggle');
   });
 
+  /* ---- L. updates: the whole list scrolls inside the window, with Done always in reach ---- */
+  await flow('updates', async () => {
+    if (narrow) await act('#railtoggle');
+    await act({ css: '.railfoot [data-action="updates"]' });
+    await page.waitForSelector('#updModal');
+    await audit('updates-modal', { root: '#modalRoot .modal' });
+    const fit = await A(() => { const m = document.querySelector('#updModal'), l = m.querySelector('.updlist'), d = m.querySelector('.pri').getBoundingClientRect();
+      return { list: l.scrollHeight > l.clientHeight, one: m.scrollHeight <= m.clientHeight + 1, done: d.bottom <= innerHeight, wide: l.scrollWidth <= l.clientWidth }; });
+    check('updates: one scroller, and Done on screen', fit.list && fit.one && fit.done && fit.wide, JSON.stringify(fit));
+    await act({ css: '#updModal .pri' });
+    if (narrow) await act('#railtoggle');
+  });
+
   /* ---- M. the theme switch: instant, persistent, and invisible to the planner ---- */
   await flow('theme-switch', async () => {
     const before = await A(() => ({
